@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Slogmeter</title>
+<meta name="description" content="Belichtungsmesser fürs iPhone: ISO, ND, Verschluss und Zebra für S-Log3 / S-Gamut3.Cine auf der Sony a6700.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Slogmeter">
 <meta name="theme-color" content="#07090b">
 <style>
   :root{color-scheme:dark;--bg:#07090b;--panel:#0e1216;--line:#1f272f;--mut:#6f7f8d;--txt:#e8f0f6;--acc:#c6ff3d;--cyan:#3de0ff;--warn:#ffb020;
@@ -63,10 +67,17 @@
   .legend b{display:inline-block;width:9px;height:9px;margin:0 4px 0 0}
   .legend span{margin-right:10px;white-space:nowrap}
   [hidden]{display:none!important}
+  a{color:var(--acc)}
+  #info{scroll-margin-top:12px}
+  #info p,#info li{font-size:14px;color:#c3d0da;margin:6px 0}
+  #info ol,#info ul{padding-left:20px;margin:6px 0}
+  #info table{width:100%;border-collapse:collapse;font:12px var(--mono);margin-top:8px}
+  #info td{padding:7px 0;border-bottom:1px solid #161d23;vertical-align:top}
+  #info td+td{text-align:right;color:var(--cyan);padding-left:12px}
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">SONY α6700<br>S-LOG3 · S-GAMUT3.CINE</div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">SONY α6700 · <a href="#info">INFO</a><br>S-LOG3 · S-GAMUT3.CINE</div></header>
 
 <label class="shoot"><span></span>SZENE MESSEN<input id="file" type="file" accept="image/*"></label>
 <p id="msg">Foto ohne Blitz, Filter oder Nachtmodus aufnehmen, dann auf das Motiv tippen.</p>
@@ -119,7 +130,51 @@
   <p class="note">Kalibrieren: Graukarte messen, Werte an der Kamera einstellen, am Waveform prüfen. Liegt die Karte dort höher als hier, Kalibrierung nach oben, sonst nach unten.</p>
 </section>
 
-<p class="note">α6700: Log-Aufnahme „Flexible ISO“, S-Gamut3.Cine / S-Log3. ND: 1 Blende = ND2, 3 = ND8, 5 = ND32.<br>Schätzung aus einem iPhone-Foto. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</p>
+<section class="card" id="info">
+  <h2>Info</h2>
+  <p>Slogmeter liest aus einem iPhone-Foto, wie hell deine Szene ist, und schlägt die Belichtung für S-Log3 auf der α6700 vor.</p>
+
+  <h3>So geht’s</h3>
+  <ol>
+    <li>„Szene messen“ antippen und das Motiv fotografieren.</li>
+    <li>Im Foto auf die wichtigste Stelle tippen und wählen, was es ist.</li>
+    <li>Blende mit dem Regler einstellen.</li>
+    <li>ISO, ND und Verschluss an die Kamera übertragen.</li>
+    <li>Zebra an der Kamera auf den Wert „Motiv · Zebra“ stellen und kontrollieren.</li>
+  </ol>
+
+  <h3>Kamera einrichten</h3>
+  <table>
+    <tr><td>Log-Aufnahme</td><td>Ein, Flexible ISO</td></tr>
+    <tr><td>Farbraum</td><td>S-Gamut3.Cine / S-Log3</td></tr>
+    <tr><td>Basis-ISO</td><td>800 und 2500</td></tr>
+    <tr><td>Verschluss</td><td>ca. 1 / (2 × Bildrate)</td></tr>
+    <tr><td>Zebra</td><td>Benutzerdefiniert C1</td></tr>
+  </table>
+
+  <h3>Richtwerte</h3>
+  <table>
+    <tr><td>18 % Graukarte ohne Überbelichtung</td><td>41 %</td></tr>
+    <tr><td>18 % Graukarte mit +1,7</td><td>ca. 54 %</td></tr>
+    <tr><td>ND 2 / 3 / 4 / 5 Blenden</td><td>ND4 / 8 / 16 / 32</td></tr>
+  </table>
+
+  <h3>Home-Bildschirm</h3>
+  <p>In Safari auf „Teilen“ und dann „Zum Home-Bildschirm“.</p>
+
+  <h3>Grenzen</h3>
+  <ul>
+    <li>Kein Livebild: Safari gibt Webseiten die Belichtungsdaten der Kamera nicht.</li>
+    <li>Das iPhone bearbeitet Fotos (HDR, Tonemapping). Die Werte sind deshalb eine Schätzung.</li>
+    <li>Fehlen im Foto die Belichtungsdaten: mit der Kamera-App aufnehmen und aus der Mediathek wählen.</li>
+  </ul>
+
+  <h3>Datenschutz</h3>
+  <p>Dein Foto wird direkt im Browser ausgewertet und nicht hochgeladen. Nur die Einstellungen werden auf dem Gerät gespeichert.</p>
+  <p><a href="https://github.com/creecha1/slogmeter">Quellcode auf GitHub</a></p>
+</section>
+
+<p class="note">Inoffizielles Projekt, nicht von Sony. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</p>
 
 <script type="module" src="app.js?v=3"></script>
 </body>
