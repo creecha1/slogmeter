@@ -76,14 +76,23 @@ export function readExif(buffer) {
       if (p + 2 > b.length) return;
       for (let n = u16(p), e = p + 2; n > 0 && e + 12 <= b.length; n--, e += 12) {
         const tag = u16(e);
-        const rational = () => { const q = tiff + u32(e + 8); return q + 8 <= b.length ? u32(q) / u32(q + 4) : undefined; };
+        const q = tiff + u32(e + 8);
+        const rational = () => q + 8 <= b.length && u32(q + 4) ? u32(q) / u32(q + 4) : undefined;
+        const srational = () => q + 8 <= b.length && view.getInt32(q + 4, le) ? view.getInt32(q, le) / view.getInt32(q + 4, le) : undefined;
+        const num = () => { const t = u16(e + 2), c = u32(e + 4); return t === 3 ? (c > 2 ? u16(q) : u16(e + 8)) : t === 4 ? (c > 1 ? u32(q) : u32(e + 8)) : undefined; };
         if (tag === 0x8769) walk(u32(e + 8));
         else if (tag === 0x829a) out.time = rational();
         else if (tag === 0x829d) out.fnumber = rational();
-        else if (tag === 0x8827) out.iso = u16(e + 8);
+        else if (tag === 0x8827) out.iso = num();
+        else if (tag === 0x8833 || tag === 0x8832) out.iso2 = out.iso2 || num();
+        else if (tag === 0x9201) out.sv = srational();
+        else if (tag === 0x9202) out.av = rational();
       }
     };
     walk(u32(tiff + 4));
+    out.iso = out.iso || out.iso2;
+    out.time = out.time || (out.sv !== undefined ? 2 ** -out.sv : undefined);
+    out.fnumber = out.fnumber || (out.av !== undefined ? Math.SQRT2 ** out.av : undefined);
     if (out.time > 0 && out.fnumber > 0 && out.iso > 0) return out;
   }
   return null;

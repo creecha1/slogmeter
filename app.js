@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js?v=4';
+import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js?v=5';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -66,7 +66,6 @@ $('file').onchange = async e => {
     $('stage').hidden = false;
     shot = null;
     const exif = readExif(buf);
-    if (!exif) { $('msg').textContent = 'Im Foto fehlen ISO, Zeit und Blende. Mit der Kamera-App aufnehmen und aus der Mediathek wählen (nicht Screenshot oder bearbeitetes Foto).'; return; }
     // verkleinertes Messraster
     const w = Math.max(1, Math.round(canvas.width / 5)), h = Math.max(1, Math.round(canvas.height / 5));
     const small = Object.assign(document.createElement('canvas'), {width: w, height: h});
@@ -82,9 +81,14 @@ $('file').onchange = async e => {
     const blown = peak.filter(v => v >= 253).length / peak.length;
     shot = {exif, lin, w, h, blown};
     tap = {x: 0.5, y: 0.5};
-    $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
-    $('stage').hidden = false;
-    update();
+    $('manual').hidden = !!exif;
+    if (exif) {
+      $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
+      update();
+    } else {
+      $('msg').textContent = 'Das Foto enthält keine Belichtungsdaten (iOS hat sie entfernt). Trage ISO, Zeit und Blende unten ein, dann geht es weiter.';
+      for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
+    }
   } catch (err) {
     shot = null;
     for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
@@ -95,6 +99,14 @@ $('file').onchange = async e => {
     e.target.value = '';
     if (url) URL.revokeObjectURL(url);
   }
+};
+
+$('mApply').onclick = () => {
+  const iso = Number($('mIso').value), den = Number($('mTime').value), f = Number($('mF').value);
+  if (!shot || !(iso > 0 && den > 0 && f > 0)) { $('msg').textContent = 'Bitte alle drei Werte eintragen.'; return; }
+  shot.exif = {iso, time: 1 / den, fnumber: f};
+  $('msg').textContent = `Manuell: ISO ${iso}, 1/${den} s, f/${f}. Zum Messen auf das Motiv tippen.`;
+  update();
 };
 
 const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);

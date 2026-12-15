@@ -77,11 +77,19 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v4 · SONY α6700 · <a href="#info">INFO</a><br>S-LOG3 · S-GAMUT3.CINE</div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v5 · SONY α6700 · <a href="#info">INFO</a><br>S-LOG3 · S-GAMUT3.CINE</div></header>
 
 <label class="shoot"><span></span>SZENE MESSEN<input id="file" type="file" accept="image/jpeg"></label>
 <p id="msg">Foto ohne Blitz, Filter oder Nachtmodus aufnehmen, dann auf das Motiv tippen.</p>
 
+<div class="card" id="manual" hidden>
+  <h2>Belichtung des Fotos</h2>
+  <div class="row"><span>ISO</span><input id="mIso" type="number" inputmode="numeric" value="50" style="width:50%"></div>
+  <div class="row"><span>Zeit 1/</span><input id="mTime" type="number" inputmode="numeric" value="120" style="width:50%"></div>
+  <div class="row"><span>Blende f/</span><input id="mF" type="number" inputmode="decimal" step="0.01" value="1.78" style="width:50%"></div>
+  <p class="note">Steht in der Fotos-App: Foto öffnen, ⓘ antippen.</p>
+  <div class="row"><button id="mApply" style="width:100%">ÜBERNEHMEN</button></div>
+</div>
 <div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div></div>
 
 <div class="card">
@@ -191,6 +199,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
