@@ -1,4 +1,5 @@
-import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js';
+import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js?v=4';
+window.__slog = true;
 
 const $ = id => document.getElementById(id);
 let shot = null;            // {exif, lum: Float32Array, w, h}
