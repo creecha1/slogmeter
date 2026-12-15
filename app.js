@@ -51,8 +51,6 @@ $('file').onchange = async e => {
   if (!file) return;
   const url = URL.createObjectURL(file);
   try {
-    const exif = readExif(await file.arrayBuffer());
-    if (!exif) throw new Error('Im Foto fehlen ISO, Zeit und Blende. Mit der Kamera-App aufnehmen und dann hier aus der Mediathek wählen.');
     const img = new Image();
     img.src = url;
     await img.decode();
@@ -61,6 +59,10 @@ $('file').onchange = async e => {
     canvas.width = Math.round(img.naturalWidth * scale);
     canvas.height = Math.round(img.naturalHeight * scale);
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    $('stage').hidden = false;
+    shot = null;
+    const exif = readExif(await file.arrayBuffer());
+    if (!exif) { $('msg').textContent = 'Im Foto fehlen ISO, Zeit und Blende. Mit der Kamera-App aufnehmen und aus der Mediathek wählen (nicht Screenshot oder bearbeitetes Foto).'; return; }
     // verkleinertes Messraster
     const w = Math.max(1, Math.round(canvas.width / 5)), h = Math.max(1, Math.round(canvas.height / 5));
     const small = Object.assign(document.createElement('canvas'), {width: w, height: h});
@@ -81,7 +83,6 @@ $('file').onchange = async e => {
     update();
   } catch (err) {
     shot = null;
-    $('stage').hidden = true;
     for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
     $('warn').replaceChildren();
     for (const m of document.querySelectorAll('.mark')) m.style.display = 'none';
