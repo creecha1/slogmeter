@@ -1,0 +1,90 @@
+// Rechenlogik: S-Log3, Leuchtdichte, Vorschlag für die Sony a6700.
+export const K = 12.5;
+export const APERTURES = [1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22];
+export const SHUTTER = {24:50, 25:50, 30:60, 50:100, 60:125, 100:200, 120:250};
+export const SUBJECTS = {
+  average: {label:'Motiv', stops:0}, grayCard: {label:'Graukarte', stops:0},
+  lightSkin: {label:'Haut hell', stops:0.8}, darkSkin: {label:'Haut dunkel', stops:-0.7},
+  white: {label:'Weiß', stops:2.3},
+};
+
+// Offizielle Sony-Kurve, Ergebnis in Prozent (IRE-Anzeige)
+export function ireFromReflectance(x) {
+  const code = x >= 0.01125
+    ? 420 + Math.log10((x + 0.01) / 0.19) * 261.5
+    : x * (171.2102946929 - 95) / 0.01125 + 95;
+  return Math.min(Math.max(code / 1023 * 100, 0), 100);
+}
+export const ire = stops => ireFromReflectance(0.18 * 2 ** stops);
+
+export const linear = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+
+// Leuchtdichte (cd/m²) aus linearem Pixelwert und den Belichtungsdaten des Fotos
+export function luminance(lin, exif, calibration = 0) {
+  return Math.max(lin, 0.0003) / 0.18 * K * exif.fnumber ** 2 / (exif.time * exif.iso) * 2 ** calibration;
+}
+
+export function recommend({subject, highlight, shadow, type, aperture, fps, ndMin, ndMax, over, headroom}) {
+  const base = SUBJECTS[type].stops, wanted = base + over;
+  const spread = Math.max(Math.log2(highlight / subject), 0);
+  let target = wanted, reduced = false;
+  if (target + spread > headroom) {
+    // Lichter schützen, das Motiv aber nie unter Normalbelichtung drücken
+    target = Math.max(headroom - spread, Math.min(base, wanted));
+    reduced = target < wanted - 0.1;
+  }
+  const t = 1 / (SHUTTER[fps] ?? fps * 2);
+
+  // Die Blende ist fest (Regler). ISO und ND werden passend gewählt.
+  const solve = (iso, n) => {
+    const surplus = Math.log2(subject / 2 ** target * t * iso / K) - 2 * Math.log2(n);
+    let nd = 0;
+    if (ndMax > 0 && surplus > 0.17 && surplus >= ndMin - 0.17)
+      nd = Math.round(Math.min(Math.max(surplus, ndMin), ndMax) * 3) / 3;
+    return {iso, aperture: n, nd, error: surplus - nd};
+  };
+  const better = (a, b) => Math.abs(b.error) < Math.abs(a.error) - 0.2 ? b : a;
+  const r = better(solve(800, aperture), solve(2500, aperture));
+
+  let suggestion = null;
+  if (Math.abs(r.error) > 0.34) {
+    const best = APERTURES.flatMap(n => [solve(800, n), solve(2500, n)])
+      .sort((a, b) => (Math.round(Math.abs(a.error) * 3) - Math.round(Math.abs(b.error) * 3))
+        || (Math.abs(Math.log2(a.aperture / aperture)) - Math.abs(Math.log2(b.aperture / aperture)))
+        || (a.iso - b.iso))[0];
+    if (Math.abs(best.error) < Math.abs(r.error) - 0.2) suggestion = best;
+  }
+
+  const reference = K * r.aperture ** 2 * 2 ** r.nd / (t * r.iso);
+  const stops = l => Math.log2(l / reference);
+  return {...r, shutter: Math.round(1 / t), suggestion, reduced, reference,
+    subjectStops: stops(subject), highlightStops: stops(highlight), shadowStops: stops(shadow),
+    clipping: stops(highlight) > headroom + 0.2};
+}
+
+// Belichtungsdaten aus JPEG oder HEIC lesen (sucht den Exif/TIFF-Block)
+export function readExif(buffer) {
+  const b = new Uint8Array(buffer), view = new DataView(buffer);
+  for (let i = 0; i + 14 < b.length; i++) {
+    if (b[i] !== 0x45 || b[i+1] !== 0x78 || b[i+2] !== 0x69 || b[i+3] !== 0x66 || b[i+4] || b[i+5]) continue;
+    const tiff = i + 6, mark = view.getUint16(tiff);
+    if (mark !== 0x4949 && mark !== 0x4d4d) continue;
+    const le = mark === 0x4949, out = {};
+    const u16 = o => view.getUint16(o, le), u32 = o => view.getUint32(o, le);
+    const walk = offset => {
+      let p = tiff + offset;
+      if (p + 2 > b.length) return;
+      for (let n = u16(p), e = p + 2; n > 0 && e + 12 <= b.length; n--, e += 12) {
+        const tag = u16(e);
+        const rational = () => { const q = tiff + u32(e + 8); return q + 8 <= b.length ? u32(q) / u32(q + 4) : undefined; };
+        if (tag === 0x8769) walk(u32(e + 8));
+        else if (tag === 0x829a) out.time = rational();
+        else if (tag === 0x829d) out.fnumber = rational();
+        else if (tag === 0x8827) out.iso = u16(e + 8);
+      }
+    };
+    walk(u32(tiff + 4));
+    if (out.time > 0 && out.fnumber > 0 && out.iso > 0) return out;
+  }
+  return null;
+}

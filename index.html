@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Lightmeter S-Log3</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0c0d0f;color:#eee;font:16px/1.4 -apple-system,system-ui,sans-serif;
+    padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 30px);max-width:560px;margin:auto}
+  h1{font-size:17px;margin:14px 0}
+  .card{background:#191b1f;border-radius:14px;padding:14px;margin:10px 0}
+  .shoot{display:block;text-align:center;background:#f5b400;color:#111;font-weight:700;font-size:19px;padding:16px;border-radius:14px}
+  .shoot input{display:none}
+  #stage{position:relative;margin:10px auto;width:fit-content;max-width:100%}
+  canvas{max-width:100%;max-height:40vh;border-radius:14px;display:block;touch-action:manipulation}
+  #false{position:absolute;inset:0;width:100%;height:100%;max-height:none;opacity:.85;pointer-events:none}
+  #spot{position:absolute;width:34px;height:34px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008;transform:translate(-50%,-50%);pointer-events:none}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .val{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  .lbl{color:#999;font-size:13px}
+  input[type=range]{width:100%;height:34px;accent-color:#f5b400}
+  select,input[type=number],button{font:inherit;background:#24272d;color:#eee;border:1px solid #3a3e46;border-radius:8px;padding:7px 9px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button[aria-pressed=true]{background:#f5b400;color:#111;border-color:#f5b400}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+  .row input{width:80px}
+  #warn div{background:#4a2a12;border-radius:10px;padding:10px;margin:8px 0}
+  .legend{font-size:12px;color:#999}
+  .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Lightmeter · a6700 · S-Log3 / S-Gamut3.Cine</h1>
+
+<label class="shoot">📷 Szene messen<input id="file" type="file" accept="image/*"></label>
+<p id="msg" class="lbl">Foto von der Szene aufnehmen, ohne Blitz, Filter oder Nachtmodus. Danach auf dein Motiv tippen.</p>
+
+<div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div id="spot"></div></div>
+
+<div class="card">
+  <div class="row"><span>Blende</span><span class="val" id="apLabel">f/4</span></div>
+  <input id="aperture" type="range" step="1" aria-label="Blende">
+</div>
+
+<div id="result" hidden>
+  <div class="card grid">
+    <div><div class="lbl">ISO</div><div class="val" id="iso"></div></div>
+    <div><div class="lbl">ND-Filter (Blenden)</div><div class="val" id="nd"></div></div>
+    <div><div class="lbl">Verschluss</div><div class="val" id="shutter"></div></div>
+    <div><div class="lbl">Zebra / Motiv bei</div><div class="val" id="subj"></div></div>
+  </div>
+  <div id="warn"></div>
+  <div class="card"><div class="lbl">Angetipptes Objekt ist</div><div class="chips" id="types"></div></div>
+  <div class="card">
+    <div class="row"><span>Lichter</span><span id="high"></span></div>
+    <div class="row"><span>Schatten</span><span id="shade"></span></div>
+    <div class="row"><span>Falschfarben</span><button id="fcBtn" aria-pressed="false">Ein / Aus</button></div>
+    <div class="legend" id="legend" hidden><b style="background:#e02020"></b>Clipping<b style="background:#f5d000"></b>knapp<b style="background:#ff7fb0"></b>Haut/hell<b style="background:#2fbf4f"></b>Grau<b style="background:#2060e0"></b>sehr dunkel</div>
+  </div>
+</div>
+
+<details class="card"><summary>Einstellungen</summary>
+  <div class="row"><label for="fps">Bildrate</label><select id="fps"><option>24<option selected>25<option>30<option>50<option>60<option>100<option>120</select></div>
+  <div class="row"><label for="ndMin">ND minimal (Blenden)</label><input id="ndMin" type="number" value="2" step="0.5" min="0" max="10"></div>
+  <div class="row"><label for="ndMax">ND maximal (0 = kein ND)</label><input id="ndMax" type="number" value="5" step="0.5" min="0" max="10"></div>
+  <div class="row"><label for="lens">Größte Blende Objektiv</label><input id="lens" type="number" value="2.8" step="0.1" min="1.4" max="8"></div>
+  <div class="row"><label for="over">Überbelichtung (Blenden)</label><input id="over" type="number" value="1.7" step="0.3" min="0" max="3"></div>
+  <div class="row"><label for="headroom">Clipping ab (Blenden über Grau)</label><input id="headroom" type="number" value="6" step="0.3" min="4" max="8"></div>
+  <div class="row"><label for="cal">Kalibrierung (Blenden)</label><input id="cal" type="number" value="0" step="0.1" min="-3" max="3"></div>
+  <p class="lbl">Kalibrieren: Graukarte messen, die Werte an der Kamera einstellen und am Waveform prüfen. Liegt die Karte dort höher als hier angezeigt, Kalibrierung nach oben, sonst nach unten.</p>
+</details>
+
+<div class="card lbl">An der a6700: Log-Aufnahme auf „Flexible ISO“, Farbraum S-Gamut3.Cine / S-Log3. ND-Wert: 1 Blende = ND2, 3 Blenden = ND8, 5 Blenden = ND32.<br>Die Werte sind eine Schätzung aus einem iPhone-Foto. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

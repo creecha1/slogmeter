@@ -1,0 +1,152 @@
+import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js';
+
+const $ = id => document.getElementById(id);
+let shot = null;            // {exif, lum: Float32Array, w, h}
+let tap = {x: 0.5, y: 0.5};
+let type = 'average';
+let falseColor = false;
+
+// Einstellungen merken
+const FIELDS = ['fps','ndMin','ndMax','lens','over','headroom','cal'];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('lm') || '{}'); } catch {}
+for (const f of FIELDS) if (saved[f] !== undefined) $(f).value = saved[f];
+if (SUBJECTS[saved.type]) type = saved.type;
+let aperture = saved.aperture || 4;
+
+function choices() {
+  const max = Number($('lens').value) || 2.8;
+  return [...new Set([max, ...APERTURES.filter(a => a > max)])];
+}
+function syncSlider() {
+  const list = choices(), s = $('aperture');
+  s.min = 0; s.max = list.length - 1;
+  let i = 0;
+  list.forEach((a, j) => { if (Math.abs(Math.log2(a / aperture)) < Math.abs(Math.log2(list[i] / aperture))) i = j; });
+  s.value = i; aperture = list[i];
+  $('apLabel').textContent = 'f/' + aperture;
+}
+
+for (const [key, s] of Object.entries(SUBJECTS)) {
+  const b = document.createElement('button');
+  b.textContent = s.label; b.dataset.key = key;
+  b.onclick = () => { type = key; update(); };
+  $('types').append(b);
+}
+
+$('aperture').oninput = e => { aperture = choices()[e.target.value]; update(); };
+for (const f of FIELDS) $(f).onchange = update;
+$('fcBtn').onclick = () => { falseColor = !falseColor; update(); };
+
+$('photo').onclick = e => {
+  const r = e.target.getBoundingClientRect();
+  tap = {x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height};
+  update();
+};
+
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const exif = readExif(await file.arrayBuffer());
+    if (!exif) throw new Error('Im Foto fehlen ISO, Zeit und Blende. Mit der Kamera-App aufnehmen und dann hier aus der Mediathek wählen.');
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = $('photo');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    // verkleinertes Messraster
+    const w = Math.max(1, Math.round(canvas.width / 5)), h = Math.max(1, Math.round(canvas.height / 5));
+    const small = Object.assign(document.createElement('canvas'), {width: w, height: h});
+    const ctx = small.getContext('2d', {willReadFrequently: true});
+    ctx.drawImage(canvas, 0, 0, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data;
+    const lin = new Float32Array(w * h), peak = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const [r, g, b] = [px[4*i], px[4*i+1], px[4*i+2]];
+      lin[i] = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      peak[i] = Math.max(r, g, b);
+    }
+    const blown = peak.filter(v => v >= 253).length / peak.length;
+    shot = {exif, lin, w, h, blown};
+    tap = {x: 0.5, y: 0.5};
+    $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
+    $('stage').hidden = $('result').hidden = false;
+    update();
+  } catch (err) {
+    shot = null;
+    $('stage').hidden = $('result').hidden = true;
+    $('msg').textContent = err.message || 'Das Foto konnte nicht gelesen werden.';
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
+
+const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);
+
+function update() {
+  syncSlider();
+  for (const b of $('types').children) b.setAttribute('aria-pressed', b.dataset.key === type);
+  const settings = {aperture, type};
+  for (const f of FIELDS) settings[f] = Number($(f).value);
+  try { localStorage.setItem('lm', JSON.stringify(settings)); } catch {}
+  if (!shot) return;
+
+  const {lin, w, h, exif} = shot;
+  const lum = v => luminance(v, exif, settings.cal);
+  const sorted = Float32Array.from(lin).sort();
+  const at = p => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+  const cx = Math.floor(tap.x * w), cy = Math.floor(tap.y * h), rad = Math.max(2, Math.round(w / 30));
+  let sum = 0, n = 0;
+  for (let y = Math.max(0, cy - rad); y <= Math.min(h - 1, cy + rad); y++)
+    for (let x = Math.max(0, cx - rad); x <= Math.min(w - 1, cx + rad); x++) { sum += lin[y*w+x]; n++; }
+
+  const r = recommend({subject: lum(sum / n), highlight: lum(at(0.995)), shadow: lum(at(0.05)), type,
+    aperture, fps: settings.fps, ndMin: settings.ndMin, ndMax: settings.ndMax, over: settings.over, headroom: settings.headroom});
+
+  $('spot').style.left = tap.x * 100 + '%';
+  $('spot').style.top = tap.y * 100 + '%';
+  $('iso').textContent = r.iso;
+  $('nd').textContent = r.nd ? r.nd.toFixed(1) : 'ohne';
+  $('shutter').textContent = '1/' + r.shutter;
+  $('subj').textContent = Math.round(ire(r.subjectStops)) + ' %';
+  $('high').textContent = `${Math.round(ire(r.highlightStops))} % (${fmt(r.highlightStops)} Bl.)`;
+  $('shade').textContent = `${Math.round(ire(r.shadowStops))} % (${fmt(r.shadowStops)} Bl.)`;
+
+  const warnings = [];
+  if (Math.abs(r.error) > 0.34) {
+    let text = `Mit f/${aperture} wird es ${Math.abs(r.error).toFixed(1)} Blenden zu ${r.error > 0 ? 'hell' : 'dunkel'}.`;
+    const s = r.suggestion;
+    if (s) text += ` Besser: f/${s.aperture}, ISO ${s.iso}, ${s.nd ? 'ND ' + s.nd.toFixed(1) : 'ohne ND'}.`;
+    else text += r.error > 0 ? ' Stärkeren ND verwenden.' : ' Mehr Licht oder lichtstärkeres Objektiv nötig.';
+    warnings.push(text);
+  }
+  if (r.reduced) warnings.push('Weniger überbelichtet als eingestellt, um die Lichter zu schützen.');
+  if (r.clipping) warnings.push('Kontrast zu hoch: die hellsten Stellen clippen.');
+  if (shot.blown > 0.01) warnings.push('Das iPhone-Foto ist an hellen Stellen ausgefressen. Lichter können höher liegen: dunkler neu aufnehmen (Belichtungsregler der Kamera-App nach unten).');
+  $('warn').replaceChildren(...warnings.map(t => Object.assign(document.createElement('div'), {textContent: t})));
+
+  const fc = $('false');
+  fc.hidden = !falseColor; $('legend').hidden = !falseColor;
+  $('fcBtn').setAttribute('aria-pressed', falseColor);
+  if (falseColor) {
+    fc.width = w; fc.height = h;
+    const ctx = fc.getContext('2d'), out = ctx.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) {
+      const stops = Math.log2(lum(lin[i]) / r.reference);
+      const grey = Math.min(255, Math.max(0, ire(stops) * 2.55));
+      const c = stops > settings.headroom ? [224,32,32] : stops > settings.headroom - 1 ? [245,208,0]
+        : Math.abs(stops - settings.over - 0.8) < 0.3 ? [255,127,176]
+        : Math.abs(stops - settings.over) < 0.3 ? [47,191,79]
+        : stops < -4 ? [32,96,224] : [grey, grey, grey];
+      out.data.set([...c, 255], 4 * i);
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+}
+update();
