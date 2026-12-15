@@ -5,77 +5,115 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Lightmeter S-Log3</title>
+<title>Slogmeter</title>
+<meta name="theme-color" content="#07090b">
 <style>
-  :root{color-scheme:dark}
-  body{margin:0;background:#0c0d0f;color:#eee;font:16px/1.4 -apple-system,system-ui,sans-serif;
-    padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 30px);max-width:560px;margin:auto}
-  h1{font-size:17px;margin:14px 0}
-  .card{background:#191b1f;border-radius:14px;padding:14px;margin:10px 0}
-  .shoot{display:block;text-align:center;background:#f5b400;color:#111;font-weight:700;font-size:19px;padding:16px;border-radius:14px}
+  :root{color-scheme:dark;--bg:#07090b;--panel:#0e1216;--line:#1f272f;--mut:#6f7f8d;--txt:#e8f0f6;--acc:#c6ff3d;--cyan:#3de0ff;--warn:#ffb020;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0 auto;max-width:560px;color:var(--txt);font:15px/1.4 -apple-system,system-ui,sans-serif;
+    background:var(--bg) linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 24px;
+    padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 30px);-webkit-tap-highlight-color:transparent}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 2px 12px;font-family:var(--mono)}
+  h1{font-size:17px;margin:0;letter-spacing:.18em}
+  h1 i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);margin-right:10px}
+  .tag{font-size:10px;color:var(--mut);letter-spacing:.12em;text-align:right}
+  .lbl,h2{font:600 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0}
+  .card{background:linear-gradient(180deg,#11161b,var(--panel));border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+  .shoot{display:flex;justify-content:center;gap:10px;align-items:center;cursor:pointer;background:var(--acc);color:#0a0d00;
+    font:800 16px var(--mono);letter-spacing:.16em;padding:17px;border-radius:10px;box-shadow:0 0 28px #c6ff3d40}
+  .shoot:active{transform:scale(.98)}
   .shoot input{display:none}
-  #stage{position:relative;margin:10px auto;width:fit-content;max-width:100%}
-  canvas{max-width:100%;max-height:40vh;border-radius:14px;display:block;touch-action:manipulation}
-  #false{position:absolute;inset:0;width:100%;height:100%;max-height:none;opacity:.85;pointer-events:none}
-  #spot{position:absolute;width:34px;height:34px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008;transform:translate(-50%,-50%);pointer-events:none}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .val{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-  .lbl{color:#999;font-size:13px}
-  input[type=range]{width:100%;height:34px;accent-color:#f5b400}
-  select,input[type=number],button{font:inherit;background:#24272d;color:#eee;border:1px solid #3a3e46;border-radius:8px;padding:7px 9px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button[aria-pressed=true]{background:#f5b400;color:#111;border-color:#f5b400}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
-  .row input{width:80px}
-  #warn div{background:#4a2a12;border-radius:10px;padding:10px;margin:8px 0}
-  .legend{font-size:12px;color:#999}
-  .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}
+  .shoot span{width:13px;height:13px;border-radius:50%;border:3px solid #0a0d00}
+  #msg{font:12px/1.5 var(--mono);color:var(--mut);margin:10px 2px}
+  #stage{position:relative;margin:10px auto;width:fit-content;max-width:100%;padding:6px}
+  #stage::before{content:"";position:absolute;inset:0;pointer-events:none;--c:var(--acc) 0 0;
+    background:linear-gradient(var(--c)) 0 0/22px 2px,linear-gradient(var(--c)) 0 0/2px 22px,linear-gradient(var(--c)) 100% 0/22px 2px,linear-gradient(var(--c)) 100% 0/2px 22px,
+      linear-gradient(var(--c)) 0 100%/22px 2px,linear-gradient(var(--c)) 0 100%/2px 22px,linear-gradient(var(--c)) 100% 100%/22px 2px,linear-gradient(var(--c)) 100% 100%/2px 22px;background-repeat:no-repeat}
+  canvas{max-width:100%;max-height:40vh;border-radius:4px;display:block;touch-action:manipulation}
+  #false{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);max-height:none;opacity:.85;pointer-events:none}
+  .spotbox{position:absolute;inset:6px;pointer-events:none}
+  #spot{position:absolute;width:38px;height:38px;border:1.5px solid var(--acc);box-shadow:0 0 0 1px #000a;transform:translate(-50%,-50%)}
+  #spot::after{content:"";position:absolute;inset:16px;background:var(--acc)}
+  .head{display:flex;justify-content:space-between;align-items:baseline}
+  .big{font:700 40px/1 var(--mono);color:var(--acc);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:6px 0 0;
+    background:repeating-linear-gradient(90deg,#3a4650 0 1px,transparent 1px 5%) center/100% 14px no-repeat}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:38px;border-radius:4px;background:var(--acc);box-shadow:0 0 16px #c6ff3d90}
+  .readouts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .readouts>div{background:var(--panel);padding:13px 14px}
+  .val{font:700 34px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+  .scale{position:relative;height:30px;margin:22px 0 6px;border-radius:4px;
+    background:linear-gradient(90deg,#000 9%,#555 41%,#aaa 61%,#fff 87%,#ff3b30 87%)}
+  .mark{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;box-shadow:0 0 0 1px #000;display:none}
+  .mark::before{content:attr(data-n);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:700 10px var(--mono);color:inherit}
+  #mLow{background:var(--cyan);color:var(--cyan)} #mSub{background:var(--acc);color:var(--acc);width:4px;margin-left:-2px} #mHigh{background:var(--warn);color:var(--warn)}
+  .ticks{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--mut)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font:13px var(--mono)}
+  button,select,input[type=number]{font:16px var(--mono);background:#161c22;color:var(--txt);border:1px solid #2b353f;border-radius:6px;padding:8px 10px}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .chips button,#fcBtn{font-size:12px;letter-spacing:.04em}
+  button[aria-pressed=true]{background:var(--acc);color:#0a0d00;border-color:var(--acc);font-weight:700}
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:12px}
+  .settings label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font:11px var(--mono);color:var(--mut)}
+  .settings input,.settings select{width:100%;color:var(--cyan)}
+  .note{font:11px/1.6 var(--mono);color:var(--mut);margin:12px 0 0}
+  #warn div{border:1px solid #ffb02066;border-left:3px solid var(--warn);background:#ffb02014;border-radius:6px;padding:10px 12px;margin:10px 0;font-size:13px}
+  .legend{font:11px var(--mono);color:var(--mut);margin-top:10px}
+  .legend b{display:inline-block;width:9px;height:9px;margin:0 4px 0 0}
+  .legend span{margin-right:10px;white-space:nowrap}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>Lightmeter · a6700 · S-Log3 / S-Gamut3.Cine</h1>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">SONY α6700<br>S-LOG3 · S-GAMUT3.CINE</div></header>
 
-<label class="shoot">📷 Szene messen<input id="file" type="file" accept="image/*"></label>
-<p id="msg" class="lbl">Foto von der Szene aufnehmen, ohne Blitz, Filter oder Nachtmodus. Danach auf dein Motiv tippen.</p>
+<label class="shoot"><span></span>SZENE MESSEN<input id="file" type="file" accept="image/*"></label>
+<p id="msg">Foto ohne Blitz, Filter oder Nachtmodus aufnehmen, dann auf das Motiv tippen.</p>
 
-<div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div id="spot"></div></div>
+<div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div></div>
 
 <div class="card">
-  <div class="row"><span>Blende</span><span class="val" id="apLabel">f/4</span></div>
+  <div class="head"><h2>Blende</h2><span class="big" id="apLabel">f/4</span></div>
   <input id="aperture" type="range" step="1" aria-label="Blende">
 </div>
 
-<div id="result" hidden>
-  <div class="card grid">
-    <div><div class="lbl">ISO</div><div class="val" id="iso"></div></div>
-    <div><div class="lbl">ND-Filter (Blenden)</div><div class="val" id="nd"></div></div>
-    <div><div class="lbl">Verschluss</div><div class="val" id="shutter"></div></div>
-    <div><div class="lbl">Zebra / Motiv bei</div><div class="val" id="subj"></div></div>
-  </div>
-  <div id="warn"></div>
-  <div class="card"><div class="lbl">Angetipptes Objekt ist</div><div class="chips" id="types"></div></div>
-  <div class="card">
-    <div class="row"><span>Lichter</span><span id="high"></span></div>
-    <div class="row"><span>Schatten</span><span id="shade"></span></div>
-    <div class="row"><span>Falschfarben</span><button id="fcBtn" aria-pressed="false">Ein / Aus</button></div>
-    <div class="legend" id="legend" hidden><b style="background:#e02020"></b>Clipping<b style="background:#f5d000"></b>knapp<b style="background:#ff7fb0"></b>Haut/hell<b style="background:#2fbf4f"></b>Grau<b style="background:#2060e0"></b>sehr dunkel</div>
-  </div>
+<div class="readouts">
+  <div><div class="lbl">ISO</div><div class="val" id="iso">––</div></div>
+  <div><div class="lbl">ND · Blenden</div><div class="val" id="nd">––</div></div>
+  <div><div class="lbl">Shutter</div><div class="val" id="shutter">––</div></div>
+  <div><div class="lbl">Motiv · Zebra</div><div class="val" id="subj">––</div></div>
+</div>
+<div id="warn"></div>
+
+<div class="card">
+  <h2>S-Log3 Pegel</h2>
+  <div class="scale"><div class="mark" id="mLow" data-n="SCH"></div><div class="mark" id="mSub" data-n="MOTIV"></div><div class="mark" id="mHigh" data-n="LICHT"></div></div>
+  <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>
+  <div class="row"><span>Lichter</span><span id="high">––</span></div>
+  <div class="row"><span>Schatten</span><span id="shade">––</span></div>
+  <div class="row"><span>Falschfarben</span><button id="fcBtn" aria-pressed="false">EIN / AUS</button></div>
+  <div class="legend" id="legend" hidden><span><b style="background:#e02020"></b>Clipping</span><span><b style="background:#f5d000"></b>knapp</span><span><b style="background:#ff7fb0"></b>Haut/hell</span><span><b style="background:#2fbf4f"></b>Grau</span><span><b style="background:#2060e0"></b>sehr dunkel</span></div>
 </div>
 
-<details class="card"><summary>Einstellungen</summary>
-  <div class="row"><label for="fps">Bildrate</label><select id="fps"><option>24<option selected>25<option>30<option>50<option>60<option>100<option>120</select></div>
-  <div class="row"><label for="ndMin">ND minimal (Blenden)</label><input id="ndMin" type="number" value="2" step="0.5" min="0" max="10"></div>
-  <div class="row"><label for="ndMax">ND maximal (0 = kein ND)</label><input id="ndMax" type="number" value="5" step="0.5" min="0" max="10"></div>
-  <div class="row"><label for="lens">Größte Blende Objektiv</label><input id="lens" type="number" value="2.8" step="0.1" min="1.4" max="8"></div>
-  <div class="row"><label for="over">Überbelichtung (Blenden)</label><input id="over" type="number" value="1.7" step="0.3" min="0" max="3"></div>
-  <div class="row"><label for="headroom">Clipping ab (Blenden über Grau)</label><input id="headroom" type="number" value="6" step="0.3" min="4" max="8"></div>
-  <div class="row"><label for="cal">Kalibrierung (Blenden)</label><input id="cal" type="number" value="0" step="0.1" min="-3" max="3"></div>
-  <p class="lbl">Kalibrieren: Graukarte messen, die Werte an der Kamera einstellen und am Waveform prüfen. Liegt die Karte dort höher als hier angezeigt, Kalibrierung nach oben, sonst nach unten.</p>
-</details>
+<div class="card"><h2>Angetipptes Objekt</h2><div class="chips" id="types"></div></div>
 
-<div class="card lbl">An der a6700: Log-Aufnahme auf „Flexible ISO“, Farbraum S-Gamut3.Cine / S-Log3. ND-Wert: 1 Blende = ND2, 3 Blenden = ND8, 5 Blenden = ND32.<br>Die Werte sind eine Schätzung aus einem iPhone-Foto. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</div>
+<section class="card">
+  <h2>Einstellungen</h2>
+  <div class="settings">
+    <label>Bildrate<select id="fps"><option>24<option selected>25<option>30<option>50<option>60<option>100<option>120</select></label>
+    <label>Größte Blende Objektiv<input id="lens" type="number" inputmode="decimal" value="2.8" step="0.1" min="1.4" max="8"></label>
+    <label>ND minimal (Blenden)<input id="ndMin" type="number" inputmode="decimal" value="2" step="0.5" min="0" max="10"></label>
+    <label>ND maximal (0 = kein ND)<input id="ndMax" type="number" inputmode="decimal" value="5" step="0.5" min="0" max="10"></label>
+    <label>Überbelichtung (Blenden)<input id="over" type="number" inputmode="decimal" value="1.7" step="0.3" min="0" max="3"></label>
+    <label>Clipping ab (Blenden über Grau)<input id="headroom" type="number" inputmode="decimal" value="6" step="0.3" min="4" max="8"></label>
+    <label>Kalibrierung (Blenden)<input id="cal" type="number" inputmode="decimal" value="0" step="0.1" min="-3" max="3"></label>
+  </div>
+  <p class="note">Kalibrieren: Graukarte messen, Werte an der Kamera einstellen, am Waveform prüfen. Liegt die Karte dort höher als hier, Kalibrierung nach oben, sonst nach unten.</p>
+</section>
 
-<script type="module" src="app.js"></script>
+<p class="note">α6700: Log-Aufnahme „Flexible ISO“, S-Gamut3.Cine / S-Log3. ND: 1 Blende = ND2, 3 = ND8, 5 = ND32.<br>Schätzung aus einem iPhone-Foto. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</p>
+
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

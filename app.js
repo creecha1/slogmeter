@@ -76,11 +76,14 @@ $('file').onchange = async e => {
     shot = {exif, lin, w, h, blown};
     tap = {x: 0.5, y: 0.5};
     $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
-    $('stage').hidden = $('result').hidden = false;
+    $('stage').hidden = false;
     update();
   } catch (err) {
     shot = null;
-    $('stage').hidden = $('result').hidden = true;
+    $('stage').hidden = true;
+    for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
+    $('warn').replaceChildren();
+    for (const m of document.querySelectorAll('.mark')) m.style.display = 'none';
     $('msg').textContent = err.message || 'Das Foto konnte nicht gelesen werden.';
   } finally {
     URL.revokeObjectURL(url);
@@ -117,6 +120,11 @@ function update() {
   $('subj').textContent = Math.round(ire(r.subjectStops)) + ' %';
   $('high').textContent = `${Math.round(ire(r.highlightStops))} % (${fmt(r.highlightStops)} Bl.)`;
   $('shade').textContent = `${Math.round(ire(r.shadowStops))} % (${fmt(r.shadowStops)} Bl.)`;
+
+  for (const [id, stops] of [['mLow', r.shadowStops], ['mSub', r.subjectStops], ['mHigh', r.highlightStops]]) {
+    $(id).style.left = ire(stops) + '%';
+    $(id).style.display = 'block';
+  }
 
   const warnings = [];
   if (Math.abs(r.error) > 0.34) {
