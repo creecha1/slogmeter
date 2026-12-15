@@ -10,7 +10,8 @@ let falseColor = false;
 const FIELDS = ['fps','ndMin','ndMax','lens','over','headroom','cal'];
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('lm') || '{}'); } catch {}
-for (const f of FIELDS) if (saved[f] !== undefined) $(f).value = saved[f];
+// nur Werte übernehmen, die es im Menü gibt
+for (const f of FIELDS) if ([...$(f).options].some(o => Number(o.value) === saved[f])) $(f).value = String(saved[f]);
 if (SUBJECTS[saved.type]) type = saved.type;
 let aperture = saved.aperture || 4;
 

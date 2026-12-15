@@ -54,9 +54,9 @@
   .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
   .chips button,#fcBtn{font-size:12px;letter-spacing:.04em}
   button[aria-pressed=true]{background:var(--acc);color:#0a0d00;border-color:var(--acc);font-weight:700}
-  .settings{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:12px}
-  .settings label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font:11px var(--mono);color:var(--mut)}
-  .settings input,.settings select{width:100%;color:var(--cyan)}
+  h3{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:18px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font:13px var(--mono);border-bottom:1px solid #161d23}
+  .settings select{width:52%;color:var(--cyan)}
   .note{font:11px/1.6 var(--mono);color:var(--mut);margin:12px 0 0}
   #warn div{border:1px solid #ffb02066;border-left:3px solid var(--warn);background:#ffb02014;border-radius:6px;padding:10px 12px;margin:10px 0;font-size:13px}
   .legend{font:11px var(--mono);color:var(--mut);margin-top:10px}
@@ -100,20 +100,27 @@
 
 <section class="card">
   <h2>Einstellungen</h2>
+  <h3>Kamera &amp; Objektiv</h3>
   <div class="settings">
-    <label>Bildrate<select id="fps"><option>24<option selected>25<option>30<option>50<option>60<option>100<option>120</select></label>
-    <label>Größte Blende Objektiv<input id="lens" type="number" inputmode="decimal" value="2.8" step="0.1" min="1.4" max="8"></label>
-    <label>ND minimal (Blenden)<input id="ndMin" type="number" inputmode="decimal" value="2" step="0.5" min="0" max="10"></label>
-    <label>ND maximal (0 = kein ND)<input id="ndMax" type="number" inputmode="decimal" value="5" step="0.5" min="0" max="10"></label>
-    <label>Überbelichtung (Blenden)<input id="over" type="number" inputmode="decimal" value="1.7" step="0.3" min="0" max="3"></label>
-    <label>Clipping ab (Blenden über Grau)<input id="headroom" type="number" inputmode="decimal" value="6" step="0.3" min="4" max="8"></label>
-    <label>Kalibrierung (Blenden)<input id="cal" type="number" inputmode="decimal" value="0" step="0.1" min="-3" max="3"></label>
+    <label><span>Bildrate</span><select id="fps"><option value="24">24 fps</option><option value="25" selected>25 fps</option><option value="30">30 fps</option><option value="50">50 fps</option><option value="60">60 fps</option><option value="100">100 fps</option><option value="120">120 fps</option></select></label>
+    <label><span>Größte Blende</span><select id="lens"><option value="1.4">f/1,4</option><option value="1.8">f/1,8</option><option value="2">f/2</option><option value="2.8" selected>f/2,8</option><option value="3.5">f/3,5</option><option value="4">f/4</option><option value="4.5">f/4,5</option><option value="5.6">f/5,6</option></select></label>
+  </div>
+  <h3>ND-Filter</h3>
+  <div class="settings">
+    <label><span>Minimum</span><select id="ndMin"><option value="0">0 Blenden</option><option value="1">1 Blenden</option><option value="1.5">1,5 Blenden</option><option value="2" selected>2 Blenden</option><option value="2.5">2,5 Blenden</option><option value="3">3 Blenden</option></select></label>
+    <label><span>Maximum</span><select id="ndMax"><option value="0">kein ND</option><option value="2">2 Blenden</option><option value="3">3 Blenden</option><option value="4">4 Blenden</option><option value="5" selected>5 Blenden</option><option value="6">6 Blenden</option><option value="7">7 Blenden</option><option value="8">8 Blenden</option><option value="9">9 Blenden</option><option value="10">10 Blenden</option></select></label>
+  </div>
+  <h3>Belichtung</h3>
+  <div class="settings">
+    <label><span>Überbelichtung</span><select id="over"><option value="0">keine</option><option value="0.3">+0,3 Blenden</option><option value="0.7">+0,7 Blenden</option><option value="1">+1 Blenden</option><option value="1.3">+1,3 Blenden</option><option value="1.7" selected>+1,7 Blenden</option><option value="2">+2 Blenden</option><option value="2.3">+2,3 Blenden</option><option value="2.7">+2,7 Blenden</option><option value="3">+3 Blenden</option></select></label>
+    <label><span>Clipping über Grau</span><select id="headroom"><option value="5">5 Blenden</option><option value="5.3">5,3 Blenden</option><option value="5.7">5,7 Blenden</option><option value="6" selected>6 Blenden</option><option value="6.3">6,3 Blenden</option><option value="6.7">6,7 Blenden</option><option value="7">7 Blenden</option></select></label>
+    <label><span>Kalibrierung</span><select id="cal"><option value="-2">-2</option><option value="-1.7">-1,7</option><option value="-1.3">-1,3</option><option value="-1">-1</option><option value="-0.7">-0,7</option><option value="-0.3">-0,3</option><option value="0" selected>0</option><option value="0.3">+0,3</option><option value="0.7">+0,7</option><option value="1">+1</option><option value="1.3">+1,3</option><option value="1.7">+1,7</option><option value="2">+2</option></select></label>
   </div>
   <p class="note">Kalibrieren: Graukarte messen, Werte an der Kamera einstellen, am Waveform prüfen. Liegt die Karte dort höher als hier, Kalibrierung nach oben, sonst nach unten.</p>
 </section>
 
 <p class="note">α6700: Log-Aufnahme „Flexible ISO“, S-Gamut3.Cine / S-Log3. ND: 1 Blende = ND2, 3 = ND8, 5 = ND32.<br>Schätzung aus einem iPhone-Foto. Vor wichtigen Aufnahmen mit Zebra oder Waveform prüfen.</p>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
