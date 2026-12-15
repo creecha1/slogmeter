@@ -47,13 +47,16 @@ $('photo').onclick = e => {
 
 $('file').onchange = async e => {
   const file = e.target.files[0];
-  e.target.value = '';
   if (!file) return;
-  const url = URL.createObjectURL(file);
+  let url;
   try {
+    $('msg').textContent = 'Foto wird geladen …';
+    const buf = await file.arrayBuffer();   // erst komplett lesen, dann Auswahl zurücksetzen (iOS)
+    e.target.value = '';
+    url = URL.createObjectURL(new Blob([buf], {type: file.type || 'image/jpeg'}));
     const img = new Image();
     img.src = url;
-    await img.decode();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('Bild nicht lesbar (' + (file.type || 'unbekanntes Format') + ').')); });
     const scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = $('photo');
     canvas.width = Math.round(img.naturalWidth * scale);
@@ -61,7 +64,7 @@ $('file').onchange = async e => {
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     $('stage').hidden = false;
     shot = null;
-    const exif = readExif(await file.arrayBuffer());
+    const exif = readExif(buf);
     if (!exif) { $('msg').textContent = 'Im Foto fehlen ISO, Zeit und Blende. Mit der Kamera-App aufnehmen und aus der Mediathek wählen (nicht Screenshot oder bearbeitetes Foto).'; return; }
     // verkleinertes Messraster
     const w = Math.max(1, Math.round(canvas.width / 5)), h = Math.max(1, Math.round(canvas.height / 5));
@@ -86,9 +89,10 @@ $('file').onchange = async e => {
     for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
     $('warn').replaceChildren();
     for (const m of document.querySelectorAll('.mark')) m.style.display = 'none';
-    $('msg').textContent = err.message || 'Das Foto konnte nicht gelesen werden.';
+    $('msg').textContent = 'Fehler: ' + (err && (err.message || err.name) || 'Foto nicht lesbar');
   } finally {
-    URL.revokeObjectURL(url);
+    e.target.value = '';
+    if (url) URL.revokeObjectURL(url);
   }
 };
 
