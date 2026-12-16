@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=15';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=16';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -119,7 +119,7 @@ const onFile = async e => {
     setManual(start);
     $('msg').textContent = exif
       ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
-      : 'Diese Datei hat keine Belichtungsdaten (iOS entfernt sie bei Fotos aus der Mediathek). Mit dem Button KAMERA aufnehmen, dann werden sie automatisch gelesen. Oder unten von Hand wählen. [' + exifDebug(buf) + ']';
+      : 'Diese Datei hat keine Belichtungsdaten (iOS entfernt sie bei Fotos aus der Mediathek). Probiere „FOTO AUSWÄHLEN" (Original ohne Umwandlung), sonst unten von Hand wählen. [' + exifDebug(buf) + ']';
     update();
   } catch (err) {
     shot = null;
