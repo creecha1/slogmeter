@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=6';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=7';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);

@@ -13,6 +13,7 @@ export const CAMERAS = {
   a6700:   {label:'Sony α6700',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500]},
   a6500:   {label:'Sony α6500',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
   a6300:   {label:'Sony α6300',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
+  zve10:   {label:'Sony ZV-E10',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
   zve10m2: {label:'Sony ZV-E10 II', log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500], check:true},
   a7v:     {label:'Sony α7 V',     log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
   a7m4:    {label:'Sony α7 IV',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
