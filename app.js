@@ -1,7 +1,13 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=16';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=17';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
+// Werte aus der Adresse, z. B. ?iso=400&t=120&f=1.78 (t = Nenner der Verschlusszeit, oder Sekunden als Dezimalzahl)
+const qs = new URLSearchParams(location.search);
+const urlExif = (() => {
+  const iso = parseFloat(qs.get('iso')), t = parseFloat(qs.get('t')), f = parseFloat(qs.get('f'));
+  return iso > 0 && t > 0 && f > 0 ? {iso, time: t >= 1 ? 1 / t : t, fnumber: f} : null;
+})();
 let shot = null;            // {exif, lum: Float32Array, w, h}
 let tap = {x: 0.5, y: 0.5};
 let type = 'average';
@@ -114,10 +120,12 @@ const onFile = async e => {
     $('manual').hidden = false;
     let last = {};
     try { last = JSON.parse(localStorage.getItem('lmx') || '{}'); } catch {}
-    const start = exif || {iso: part?.iso || last.iso || 100, time: part?.time || 1 / (last.den || 120), fnumber: part?.fnumber || last.f || 1.78};
+    const start = exif || urlExif || {iso: part?.iso || last.iso || 100, time: part?.time || 1 / (last.den || 120), fnumber: part?.fnumber || last.f || 1.78};
     shot.exif = start;
     setManual(start);
-    $('msg').textContent = exif
+    $('msg').textContent = !exif && urlExif
+      ? `Werte aus dem Kurzbefehl: ISO ${urlExif.iso}, ${urlExif.time < 1 ? '1/' + Math.round(1 / urlExif.time) : urlExif.time} s, f/${urlExif.fnumber}. Zum Messen auf das Motiv tippen.`
+      : exif
       ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
       : 'Diese Datei hat keine Belichtungsdaten (iOS entfernt sie bei Fotos aus der Mediathek). Probiere „FOTO AUSWÄHLEN" (Original ohne Umwandlung), sonst unten von Hand wählen. [' + exifDebug(buf) + ']';
     update();
