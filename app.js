@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=17';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=18';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -81,14 +81,13 @@ $('photo').onclick = e => {
   update();
 };
 
-const onFile = async e => {
-  const file = e.target.files[0];
+async function handleFile(file, input) {
   if (!file) return;
   let url;
   try {
     $('msg').textContent = 'Foto wird geladen …';
     const buf = await file.arrayBuffer();   // erst komplett lesen, dann Auswahl zurücksetzen (iOS)
-    e.target.value = '';
+    if (input) input.value = '';
     url = URL.createObjectURL(new Blob([buf], {type: file.type || 'image/jpeg'}));
     const img = new Image();
     img.src = url;
@@ -136,10 +135,10 @@ const onFile = async e => {
     for (const m of document.querySelectorAll('.mark')) m.style.display = 'none';
     $('msg').textContent = 'Fehler: ' + (err && (err.message || err.name) || 'Foto nicht lesbar');
   } finally {
-    e.target.value = '';
+    if (input) input.value = '';
     if (url) URL.revokeObjectURL(url);
   }
-};
+}
 
 // Manuelle Wahl der Foto-Belichtung (Dropdowns, wirkt sofort)
 const M_ISO = [25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400];
@@ -165,8 +164,19 @@ function manualChanged() {
 }
 for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
 
+const onFile = e => handleFile(e.target.files[0], e.target);
 $('file').onchange = onFile;
 $('file2').onchange = onFile;
+
+// Kurzbefehl: Foto als Base64 im Adress-Anker (#img=...), Werte in der Adresse (?iso=&t=&f=)
+if (location.hash.startsWith('#img=')) {
+  try {
+    const raw = decodeURIComponent(location.hash.slice(5)).replace(/\s/g, '+').replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(raw), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    history.replaceState(null, '', location.pathname + location.search);
+    handleFile(new File([bytes], 'kurzbefehl.jpg', {type: 'image/jpeg'}), null);
+  } catch (err) { $('msg').textContent = 'Foto aus dem Kurzbefehl nicht lesbar: ' + err.message; }
+}
 
 const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);
 
