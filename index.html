@@ -39,11 +39,11 @@
   .shoot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
   .shoot span{width:13px;height:13px;border-radius:50%;border:3px solid #0a0d00}
   #msg{font:12px/1.5 var(--mono);color:var(--mut);margin:10px 2px}
-  #stage{position:relative;margin:10px auto;width:fit-content;max-width:100%;padding:6px}
+  #stage{position:relative;margin:10px auto;width:max-content;padding:6px}
   #stage::before{content:"";position:absolute;inset:0;pointer-events:none;--c:var(--acc) 0 0;
     background:linear-gradient(var(--c)) 0 0/22px 2px,linear-gradient(var(--c)) 0 0/2px 22px,linear-gradient(var(--c)) 100% 0/22px 2px,linear-gradient(var(--c)) 100% 0/2px 22px,
       linear-gradient(var(--c)) 0 100%/22px 2px,linear-gradient(var(--c)) 0 100%/2px 22px,linear-gradient(var(--c)) 100% 100%/22px 2px,linear-gradient(var(--c)) 100% 100%/2px 22px;background-repeat:no-repeat}
-  canvas{max-width:100%;max-height:40vh;border-radius:4px;display:block;touch-action:manipulation}
+  canvas{border-radius:4px;display:block;touch-action:manipulation}
   #false{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);max-height:none;opacity:.85;pointer-events:none}
   .spotbox{position:absolute;inset:6px;pointer-events:none}
   #spot{position:absolute;width:38px;height:38px;border:1.5px solid var(--acc);box-shadow:0 0 0 1px #000a;transform:translate(-50%,-50%)}
@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v21 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v22 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <div class="bar">
   <button class="shoot" id="auto" type="button"><span></span>FOTO MESSEN</button>
@@ -102,7 +102,7 @@
   </div>
 </div>
 
-<div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div>
+<div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div></div>
 <div class="card" id="manual" hidden>
   <h2>Belichtung des Fotos</h2>
   <div class="settings">
@@ -110,8 +110,8 @@
     <label><span>Zeit</span><select id="mTime"></select></label>
     <label><span>Blende</span><select id="mF"></select></label>
   </div>
-  <p class="note" id="mNote">Automatisch statt von Hand: <a href="https://www.icloud.com/shortcuts/52f1b614904d4343bcfde0210cf19e8b">Kurzbefehl „Slogmeter" installieren</a>. Von Hand: Fotos-App, Foto öffnen, ⓘ antippen.</p>
-</div></div>
+  <p class="note" id="mNote">Automatisch: Foto mit „FOTO MESSEN" aufnehmen. Von Hand: Fotos-App, Foto öffnen, ⓘ antippen.</p>
+</div>
 
 <div class="card">
   <div class="head"><h2>Blende</h2><span class="big" id="apLabel">f/4</span></div>
@@ -124,6 +124,7 @@
   <div><div class="lbl">Shutter</div><div class="val" id="shutter">––</div></div>
   <div><div class="lbl">Motiv · Zebra</div><div class="val" id="subj">––</div></div>
 </div>
+
 <div id="warn"></div>
 
 <div class="card">
@@ -236,6 +237,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=21"></script>
+<script type="module" src="app.js?v=22"></script>
 </body>
 </html>

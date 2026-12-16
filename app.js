@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=21';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=22';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -98,6 +98,7 @@ async function handleFile(file, input) {
     canvas.height = Math.round(img.naturalHeight * scale);
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     $('stage').hidden = false;
+    layoutPhoto();
     shot = null;
     const exif = readExif(buf);
     const part = exif ? null : readExif(buf, true);
@@ -163,6 +164,17 @@ function manualChanged() {
   update();
 }
 for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
+
+// Foto genau so groß anzeigen, dass Rahmen, Messpunkt und Antippen übereinstimmen
+function layoutPhoto() {
+  const c = $('photo');
+  if (!c.width) return;
+  const maxW = $('stage').parentElement.clientWidth - 12, maxH = window.innerHeight * 0.55;
+  const s = Math.min(maxW / c.width, maxH / c.height);
+  c.style.width = Math.round(c.width * s) + 'px';
+  c.style.height = Math.round(c.height * s) + 'px';
+}
+window.addEventListener('resize', layoutPhoto);
 
 const onFile = e => handleFile(e.target.files[0], e.target);
 
