@@ -1,6 +1,6 @@
 # Slogmeter
 
-Belichtungsmesser fürs iPhone für **S-Log2 / S-Log3** auf Sony-Kameras: α6300 / 6500 / 6700, ZV-E10, ZV-E10 II, α7 II bis V, α7C / C II / CR, α7S bis S III, α7R II bis VI. Die Kamera wählst du in den Einstellungen.
+Belichtungsmesser fürs iPhone für **S-Log2 / S-Log3** auf Sony-Kameras: α6300 / 6500 / 6700, ZV-1A, ZV-E10, ZV-E10 II, α7 II bis V, α7C / C II / CR, α7S bis S III, α7R II bis VI. Die Kamera wählst du in den Einstellungen.
 
 **App öffnen: https://creecha1.github.io/slogmeter/**
 
