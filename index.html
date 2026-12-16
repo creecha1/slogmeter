@@ -79,7 +79,7 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v18 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v19 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <div class="bar">
   <label class="shoot"><span></span>FOTO AUSWÄHLEN<input id="file" type="file"></label>
@@ -95,7 +95,7 @@
     <label><span>Zeit</span><select id="mTime"></select></label>
     <label><span>Blende</span><select id="mF"></select></label>
   </div>
-  <p class="note" id="mNote">Fotos-App: Foto öffnen, ⓘ antippen. Die Werte stehen unter dem Foto.</p>
+  <p class="note" id="mNote">Automatisch statt von Hand: <a href="https://www.icloud.com/shortcuts/52f1b614904d4343bcfde0210cf19e8b">Kurzbefehl „Slogmeter" installieren</a>. Von Hand: Fotos-App, Foto öffnen, ⓘ antippen.</p>
 </div></div>
 
 <div class="card">
@@ -160,6 +160,14 @@
     <li>Zebra an der Kamera auf den Wert „Motiv · Zebra“ stellen und kontrollieren.</li>
   </ol>
 
+  <h3>Automatisch per Kurzbefehl</h3>
+  <p>Safari entfernt beim Foto-Upload ISO, Zeit und Blende. Der Kurzbefehl liest sie direkt aus dem Foto und öffnet die App damit.</p>
+  <ol>
+    <li><a href="https://www.icloud.com/shortcuts/52f1b614904d4343bcfde0210cf19e8b">Kurzbefehl „Slogmeter" installieren</a> (Kurzbefehle-App).</li>
+    <li>Optional: unter Einstellungen → Aktionstaste „Kurzbefehl" wählen oder per Siri: „Hey Siri, Slogmeter".</li>
+    <li>Auslösen, Foto aufnehmen, die App startet mit Foto und Werten.</li>
+  </ol>
+
   <h3>Kamera einrichten</h3>
   <table>
     <tr><td>Log-Aufnahme</td><td>Ein, Flexible ISO</td></tr>
@@ -183,7 +191,7 @@
   <ul>
     <li>Kein Livebild: Safari gibt Webseiten die Belichtungsdaten der Kamera nicht.</li>
     <li>Das iPhone bearbeitet Fotos (HDR, Tonemapping). Die Werte sind deshalb eine Schätzung.</li>
-    <li>Fehlen im Foto die Belichtungsdaten: mit der Kamera-App aufnehmen und aus der Mediathek wählen.</li>
+    <li>Safari gibt ISO, Zeit und Blende von Fotos nicht weiter: Kurzbefehl nutzen oder die drei Werte von Hand wählen.</li>
   </ul>
 
   <h3>Datenschutz</h3>
@@ -213,6 +221,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body>
 </html>

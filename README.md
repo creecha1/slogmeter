@@ -44,3 +44,7 @@ Inoffizielles Projekt, nicht von Sony.
 ## Kameras
 
 Basis-ISO und Log-Kurve stehen pro Kamera in `meter.js` (`CAMERAS`). Mit * markierte Modelle im Dropdown sind nicht sicher geprüft: bitte im Kameramenü kontrollieren und gern per Issue melden.
+
+## Automatische Belichtungswerte (iPhone)
+
+Safari entfernt beim Foto-Upload ISO, Zeit und Blende. Mit diesem [Kurzbefehl](https://www.icloud.com/shortcuts/52f1b614904d4343bcfde0210cf19e8b) werden sie direkt aus dem Foto gelesen und samt Foto an die App übergeben (`?iso=&t=&f=` und `#img=` im Link).
