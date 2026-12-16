@@ -92,19 +92,21 @@ export function recommend({subject, highlight, shadow, type, aperture, fps, ndMi
 }
 
 // Belichtungsdaten aus JPEG oder HEIC lesen (sucht den Exif/TIFF-Block)
-export function readExif(buffer) {
+export function readExif(buffer, partial = false) {
+  let best = null;
   const b = new Uint8Array(buffer), view = new DataView(buffer);
   for (let i = 0; i + 14 < b.length; i++) {
     if (b[i] !== 0x45 || b[i+1] !== 0x78 || b[i+2] !== 0x69 || b[i+3] !== 0x66 || b[i+4] || b[i+5]) continue;
     const tiff = i + 6, mark = view.getUint16(tiff);
     if (mark !== 0x4949 && mark !== 0x4d4d) continue;
-    const le = mark === 0x4949, out = {};
+    const le = mark === 0x4949, out = {tags: []};
     const u16 = o => view.getUint16(o, le), u32 = o => view.getUint32(o, le);
     const walk = offset => {
       let p = tiff + offset;
       if (p + 2 > b.length) return;
       for (let n = u16(p), e = p + 2; n > 0 && e + 12 <= b.length; n--, e += 12) {
         const tag = u16(e);
+        out.tags.push(tag.toString(16) + ':' + u16(e + 2) + 'x' + u32(e + 4));
         const q = tiff + u32(e + 8);
         const rational = () => q + 8 <= b.length && u32(q + 4) ? u32(q) / u32(q + 4) : undefined;
         const srational = () => q + 8 <= b.length && view.getInt32(q + 4, le) ? view.getInt32(q, le) / view.getInt32(q + 4, le) : undefined;
@@ -123,8 +125,9 @@ export function readExif(buffer) {
     out.time = out.time || (out.sv !== undefined ? 2 ** -out.sv : undefined);
     out.fnumber = out.fnumber || (out.av !== undefined ? Math.SQRT2 ** out.av : undefined);
     if (out.time > 0 && out.fnumber > 0 && out.iso > 0) return out;
+    if (!best || ['time', 'fnumber', 'iso'].filter(k => out[k] > 0).length > ['time', 'fnumber', 'iso'].filter(k => best[k] > 0).length) best = out;
   }
-  return null;
+  return partial ? best : null;
 }
 
 // Diagnose: was steckt in der Datei?
@@ -138,6 +141,6 @@ export function exifDebug(buffer, file) {
     if (b[i] === 0x4d && b[i+1] === 0x4d && b[i+2] === 0 && b[i+3] === 0x2a) tiff++;
     if (b[i] === 0x49 && b[i+1] === 0x49 && b[i+2] === 0x2a && b[i+3] === 0) tiff++;
   }
-  const x = readExif(buffer);
-  return `${kind}, ${Math.round(b.length / 1024)} KB, Exif-Marker ${marker}, TIFF ${tiff}, ` + (x ? 'Werte gefunden' : 'keine Werte');
+  const x = readExif(buffer), p = readExif(buffer, true);
+  return `${kind}, ${Math.round(b.length / 1024)} KB, Exif-Marker ${marker}, TIFF ${tiff}, ` + (x ? 'Werte gefunden' : 'keine Werte') + (p ? `, ISO ${p.iso}, t ${p.time}, f ${p.fnumber}, Felder ${p.tags.slice(0, 40).join(' ')}` : ', nichts lesbar');
 }

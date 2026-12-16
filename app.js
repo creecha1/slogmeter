@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=13';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=14';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -95,6 +95,7 @@ $('file').onchange = async e => {
     $('stage').hidden = false;
     shot = null;
     const exif = readExif(buf);
+    const part = exif ? null : readExif(buf, true);
     // verkleinertes Messraster
     const w = Math.max(1, Math.round(canvas.width / 5)), h = Math.max(1, Math.round(canvas.height / 5));
     const small = Object.assign(document.createElement('canvas'), {width: w, height: h});
@@ -113,7 +114,7 @@ $('file').onchange = async e => {
     $('manual').hidden = false;
     let last = {};
     try { last = JSON.parse(localStorage.getItem('lmx') || '{}'); } catch {}
-    const start = exif || {iso: last.iso || 100, time: 1 / (last.den || 120), fnumber: last.f || 1.78};
+    const start = exif || {iso: part?.iso || last.iso || 100, time: part?.time || 1 / (last.den || 120), fnumber: part?.fnumber || last.f || 1.78};
     shot.exif = start;
     setManual(start);
     $('msg').textContent = exif
