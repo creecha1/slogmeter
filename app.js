@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=8';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=9';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -30,6 +30,9 @@ function camInfo() {
   $('iGrey').textContent = Math.round(irc(0)) + ' %';
   $('iGrey2').textContent = 'ca. ' + Math.round(irc(1.7)) + ' %';
   $('camNote').hidden = !cam.check;
+  $('ndFixed').hidden = !cam.ndSteps;
+  if (cam.ndSteps) $('ndFixed').textContent = 'Fester ND der Kamera: ' + cam.ndSteps.join(' / ') + ' Blenden, nur ein oder aus. Minimum und Maximum gelten hier nicht.';
+  $('ndMin').disabled = $('ndMax').disabled = !!cam.ndSteps;
   $('iName').textContent = cam.label;
   $('iLog').textContent = L;
   const g = `linear-gradient(90deg,#000 ${irc(-30)}%,#555 ${irc(0)}%,#aaa ${irc(2.3)}%,#fff ${irc(+$('headroom').value)}%,#ff3b30 ${irc(+$('headroom').value)}%)`;
@@ -37,6 +40,7 @@ function camInfo() {
 }
 camSel.onchange = () => {
   cam = CAMERAS[camSel.value];
+  if (cam.lens && [...$('lens').options].some(o => Number(o.value) === cam.lens)) $('lens').value = String(cam.lens);
   if (cam.log === 'slog2') $('headroom').value = '5.7'; else if ($('headroom').value === '5.7') $('headroom').value = '6';
   update();
 };
@@ -155,7 +159,7 @@ function update() {
     for (let x = Math.max(0, cx - rad); x <= Math.min(w - 1, cx + rad); x++) { sum += lin[y*w+x]; n++; }
 
   const r = recommend({subject: lum(sum / n), highlight: lum(at(0.995)), shadow: lum(at(0.05)), type,
-    aperture, fps: settings.fps, ndMin: settings.ndMin, ndMax: settings.ndMax, over: settings.over, headroom: settings.headroom, isos: cam.isos});
+    aperture, fps: settings.fps, ndMin: settings.ndMin, ndMax: settings.ndMax, over: settings.over, headroom: settings.headroom, isos: cam.isos, ndSteps: cam.ndSteps || null});
 
   $('spot').style.left = tap.x * 100 + '%';
   $('spot').style.top = tap.y * 100 + '%';

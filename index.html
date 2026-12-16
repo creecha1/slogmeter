@@ -77,7 +77,7 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v8 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v9 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <label class="shoot"><span></span>SZENE MESSEN<input id="file" type="file" accept="image/jpeg"></label>
 <p id="msg">Foto ohne Blitz, Filter oder Nachtmodus aufnehmen, dann auf das Motiv tippen.</p>
@@ -128,6 +128,7 @@
   </div>
   <h3>ND-Filter</h3>
   <div class="settings">
+    <p class="note" id="ndFixed" hidden></p>
     <label><span>Minimum</span><select id="ndMin"><option value="0">0 Blenden</option><option value="1">1 Blenden</option><option value="1.5">1,5 Blenden</option><option value="2" selected>2 Blenden</option><option value="2.5">2,5 Blenden</option><option value="3">3 Blenden</option></select></label>
     <label><span>Maximum</span><select id="ndMax"><option value="0">kein ND</option><option value="2">2 Blenden</option><option value="3">3 Blenden</option><option value="4">4 Blenden</option><option value="5" selected>5 Blenden</option><option value="6">6 Blenden</option><option value="7">7 Blenden</option><option value="8">8 Blenden</option><option value="9">9 Blenden</option><option value="10">10 Blenden</option></select></label>
   </div>
@@ -201,6 +202,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ export const CAMERAS = {
   a6700:   {label:'Sony α6700',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500]},
   a6500:   {label:'Sony α6500',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
   a6300:   {label:'Sony α6300',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
-  zv1a:    {label:'Sony ZV-1A',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[640], check:true},
+  zv1a:    {label:'Sony ZV-1A',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[640], ndSteps:[3], lens:1.8, check:true},
   zve10:   {label:'Sony ZV-E10',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
   zve10m2: {label:'Sony ZV-E10 II', log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500], check:true},
   a7v:     {label:'Sony α7 V',     log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
@@ -52,7 +52,7 @@ export function luminance(lin, exif, calibration = 0) {
   return Math.max(lin, 0.0003) / 0.18 * K * exif.fnumber ** 2 / (exif.time * exif.iso) * 2 ** calibration;
 }
 
-export function recommend({subject, highlight, shadow, type, aperture, fps, ndMin, ndMax, over, headroom, isos = [800, 2500]}) {
+export function recommend({subject, highlight, shadow, type, aperture, fps, ndMin, ndMax, over, headroom, isos = [800, 2500], ndSteps = null}) {
   const base = SUBJECTS[type].stops, wanted = base + over;
   const spread = Math.max(Math.log2(highlight / subject), 0);
   let target = wanted, reduced = false;
@@ -67,7 +67,8 @@ export function recommend({subject, highlight, shadow, type, aperture, fps, ndMi
   const solve = (iso, n) => {
     const surplus = Math.log2(subject / 2 ** target * t * iso / K) - 2 * Math.log2(n);
     let nd = 0;
-    if (ndMax > 0 && surplus > 0.17 && surplus >= ndMin - 0.17)
+    if (ndSteps) nd = [0, ...ndSteps].reduce((a, b) => Math.abs(surplus - b) < Math.abs(surplus - a) ? b : a);
+    else if (ndMax > 0 && surplus > 0.17 && surplus >= ndMin - 0.17)
       nd = Math.round(Math.min(Math.max(surplus, ndMin), ndMax) * 3) / 3;
     return {iso, aperture: n, nd, error: surplus - nd};
   };
