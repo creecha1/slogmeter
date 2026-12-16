@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=11';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=12';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -110,14 +110,16 @@ $('file').onchange = async e => {
     const blown = peak.filter(v => v >= 253).length / peak.length;
     shot = {exif, lin, w, h, blown};
     tap = {x: 0.5, y: 0.5};
-    $('manual').hidden = !!exif;
-    if (exif) {
-      $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
-      update();
-    } else {
-      $('msg').textContent = 'Das Foto enthält keine Belichtungsdaten (iOS hat sie beim Auswählen entfernt). Trage ISO, Zeit und Blende unten ein, dann geht es weiter.';
-      for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
-    }
+    $('manual').hidden = false;
+    let last = {};
+    try { last = JSON.parse(localStorage.getItem('lmx') || '{}'); } catch {}
+    const start = exif || {iso: last.iso || 100, time: 1 / (last.den || 120), fnumber: last.f || 1.78};
+    shot.exif = start;
+    setManual(start);
+    $('msg').textContent = exif
+      ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
+      : 'Keine Belichtungsdaten im Foto. Wähle unten ISO, Zeit und Blende des Fotos, dann auf das Motiv tippen.';
+    update();
   } catch (err) {
     shot = null;
     for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
@@ -130,13 +132,29 @@ $('file').onchange = async e => {
   }
 };
 
-$('mApply').onclick = () => {
+// Manuelle Wahl der Foto-Belichtung (Dropdowns, wirkt sofort)
+const M_ISO = [25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400];
+const M_DEN = [2,4,8,10,15,20,25,30,40,50,60,80,100,120,160,200,250,320,400,500,640,800,1000,1250,1600,2000,3000,4000,8000];
+const M_F = [1.4,1.6,1.78,1.8,2,2.2,2.4,2.8,3.5,4,4.5,5.6,8];
+const nearest = (list, v, ratio) => list.reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a);
+function fillSel(id, list, label) { for (const v of list) $(id).append(new Option(label(v), v)); }
+fillSel('mIso', M_ISO, v => 'ISO ' + v);
+fillSel('mTime', M_DEN, v => '1/' + v + ' s');
+fillSel('mF', M_F, v => 'f/' + v);
+function setManual(ex) {
+  $('mIso').value = nearest(M_ISO, ex.iso);
+  $('mTime').value = nearest(M_DEN, 1 / ex.time);
+  $('mF').value = nearest(M_F, ex.fnumber);
+}
+function manualChanged() {
+  if (!shot) return;
   const iso = Number($('mIso').value), den = Number($('mTime').value), f = Number($('mF').value);
-  if (!shot || !(iso > 0 && den > 0 && f > 0)) { $('msg').textContent = 'Bitte alle drei Werte eintragen.'; return; }
   shot.exif = {iso, time: 1 / den, fnumber: f};
-  $('msg').textContent = `Manuell: ISO ${iso}, 1/${den} s, f/${f}. Zum Messen auf das Motiv tippen.`;
+  try { localStorage.setItem('lmx', JSON.stringify({iso, den, f})); } catch {}
+  $('msg').textContent = `Foto-Belichtung: ISO ${iso}, 1/${den} s, f/${f}. Zum Messen auf das Motiv tippen.`;
   update();
-};
+}
+for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
 
 const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);
 
