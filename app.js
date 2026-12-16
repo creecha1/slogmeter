@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=19';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=20';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -166,7 +166,6 @@ for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
 
 const onFile = e => handleFile(e.target.files[0], e.target);
 $('file').onchange = onFile;
-$('file2').onchange = onFile;
 
 // Kurzbefehl: Foto als Base64 im Adress-Anker (#img=...), Werte in der Adresse (?iso=&t=&f=)
 if (location.hash.startsWith('#img=')) {

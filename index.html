@@ -29,6 +29,7 @@
     font:800 16px var(--mono);letter-spacing:.16em;padding:17px;border-radius:10px;box-shadow:0 0 28px #c6ff3d40}
   .shoot.alt{flex:1;background:#161c22;color:var(--txt);border:1px solid #2b353f;box-shadow:none;font-size:12px;padding:17px 6px}
   .shoot:active{transform:scale(.98)}
+  a.shoot{text-decoration:none}
   .shoot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
   .shoot span{width:13px;height:13px;border-radius:50%;border:3px solid #0a0d00}
   #msg{font:12px/1.5 var(--mono);color:var(--mut);margin:10px 2px}
@@ -79,13 +80,13 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v19 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v20 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <div class="bar">
-  <label class="shoot"><span></span>FOTO AUSWÄHLEN<input id="file" type="file"></label>
-  <label class="shoot alt">KAMERA<input id="file2" type="file" accept="image/*" capture="environment"></label>
+  <a class="shoot" id="auto" href="shortcuts://run-shortcut?name=Slogmeter"><span></span>FOTO MESSEN</a>
+  <label class="shoot alt">FOTO WÄHLEN<input id="file" type="file"></label>
 </div>
-<p id="msg">Foto ohne Blitz, Filter oder Nachtmodus aufnehmen, dann auf das Motiv tippen.</p>
+<p id="msg">„FOTO MESSEN" startet den Kurzbefehl: Foto aufnehmen, Werte werden automatisch übernommen. Ohne Kurzbefehl: „FOTO WÄHLEN" und die Werte von Hand eintragen.</p>
 
 <div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div>
 <div class="card" id="manual" hidden>
@@ -212,7 +213,7 @@
   var m=function(t){var e=document.getElementById('msg');if(e)e.textContent=t;};
   window.addEventListener('error',function(e){m('Skriptfehler: '+(e.message||'Datei konnte nicht geladen werden'));},true);
   window.addEventListener('unhandledrejection',function(e){m('Fehler: '+(e.reason&&(e.reason.message||e.reason)));});
-  ['file','file2'].forEach(function(id){document.getElementById(id).addEventListener('change',function(e){
+  ['file'].forEach(function(id){document.getElementById(id).addEventListener('change',function(e){
     var f=e.target.files&&e.target.files[0];
     if(f)m('Datei erhalten: '+(f.type||'?')+', '+Math.round(f.size/1024)+' KB …');
     else m('Keine Datei erhalten.');
@@ -221,6 +222,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>
