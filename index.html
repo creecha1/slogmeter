@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v23 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v24 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <div class="bar">
   <button class="shoot" id="auto" type="button"><span></span>FOTO MESSEN</button>
@@ -103,6 +103,15 @@
 </div>
 
 <div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div></div>
+<div class="card">
+  <h2 id="levelTitle">S-Log3 Pegel</h2>
+  <div class="scale"><div class="mark" id="mLow" data-n="SCH"></div><div class="mark" id="mSub" data-n="MOTIV"></div><div class="mark" id="mHigh" data-n="LICHT"></div></div>
+  <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>
+  <div class="row"><span>Lichter</span><span id="high">––</span></div>
+  <div class="row"><span>Schatten</span><span id="shade">––</span></div>
+  <div class="row"><span>Falschfarben</span><button id="fcBtn" aria-pressed="false">EIN / AUS</button></div>
+  <div class="legend" id="legend" hidden><span><b style="background:#e02020"></b>Clipping</span><span><b style="background:#f5d000"></b>knapp</span><span><b style="background:#ff7fb0"></b>Haut/hell</span><span><b style="background:#2fbf4f"></b>Grau</span><span><b style="background:#2060e0"></b>sehr dunkel</span></div>
+</div>
 <div class="card" id="manual" hidden>
   <h2>Belichtung des Fotos</h2>
   <div class="settings">
@@ -127,15 +136,6 @@
 
 <div id="warn"></div>
 
-<div class="card">
-  <h2 id="levelTitle">S-Log3 Pegel</h2>
-  <div class="scale"><div class="mark" id="mLow" data-n="SCH"></div><div class="mark" id="mSub" data-n="MOTIV"></div><div class="mark" id="mHigh" data-n="LICHT"></div></div>
-  <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>
-  <div class="row"><span>Lichter</span><span id="high">––</span></div>
-  <div class="row"><span>Schatten</span><span id="shade">––</span></div>
-  <div class="row"><span>Falschfarben</span><button id="fcBtn" aria-pressed="false">EIN / AUS</button></div>
-  <div class="legend" id="legend" hidden><span><b style="background:#e02020"></b>Clipping</span><span><b style="background:#f5d000"></b>knapp</span><span><b style="background:#ff7fb0"></b>Haut/hell</span><span><b style="background:#2fbf4f"></b>Grau</span><span><b style="background:#2060e0"></b>sehr dunkel</span></div>
-</div>
 
 <div class="card"><h2>Angetipptes Objekt</h2><div class="chips" id="types"></div></div>
 
@@ -232,6 +232,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=23"></script>
+<script type="module" src="app.js?v=24"></script>
 </body>
 </html>
