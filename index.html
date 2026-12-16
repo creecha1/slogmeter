@@ -29,7 +29,13 @@
     font:800 16px var(--mono);letter-spacing:.16em;padding:17px;border-radius:10px;box-shadow:0 0 28px #c6ff3d40}
   .shoot.alt{flex:1;background:#161c22;color:var(--txt);border:1px solid #2b353f;box-shadow:none;font-size:12px;padding:17px 6px}
   .shoot:active{transform:scale(.98)}
-  a.shoot{text-decoration:none}
+  button.shoot{width:auto;border:0}
+  #camView{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+  #vid{flex:1;width:100%;min-height:0;object-fit:cover}
+  .camui{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+  #camClose{justify-self:start;font-size:12px}
+  #snap{width:74px;height:74px;border-radius:50%;background:var(--acc);border:5px solid #000;box-shadow:0 0 0 3px var(--acc);padding:0}
+  #snap:active{transform:scale(.94)}
   .shoot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
   .shoot span{width:13px;height:13px;border-radius:50%;border:3px solid #0a0d00}
   #msg{font:12px/1.5 var(--mono);color:var(--mut);margin:10px 2px}
@@ -80,13 +86,21 @@
 </style>
 </head>
 <body>
-<header><h1><i></i>SLOGMETER</h1><div class="tag">v20 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
+<header><h1><i></i>SLOGMETER</h1><div class="tag">v21 · <span id="hdrCam">SONY α6700</span> · <a href="#info">INFO</a><br><span id="hdrLog">S-LOG3 · S-GAMUT3.CINE</span></div></header>
 
 <div class="bar">
-  <a class="shoot" id="auto" href="shortcuts://run-shortcut?name=Slogmeter"><span></span>FOTO MESSEN</a>
+  <button class="shoot" id="auto" type="button"><span></span>FOTO MESSEN</button>
   <label class="shoot alt">FOTO WÄHLEN<input id="file" type="file"></label>
 </div>
-<p id="msg">„FOTO MESSEN" startet den Kurzbefehl: Foto aufnehmen, Werte werden automatisch übernommen. Ohne Kurzbefehl: „FOTO WÄHLEN" und die Werte von Hand eintragen.</p>
+<p id="msg">„FOTO MESSEN" öffnet die Kamera in der App. ISO, Zeit und Blende werden automatisch aus dem Foto gelesen.</p>
+<div id="camView" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="camui">
+    <button id="camClose" type="button">ABBRECHEN</button>
+    <button id="snap" type="button" aria-label="Auslösen"></button>
+    <span></span>
+  </div>
+</div>
 
 <div id="stage" hidden><canvas id="photo"></canvas><canvas id="false" hidden></canvas><div class="spotbox"><div id="spot"></div></div>
 <div class="card" id="manual" hidden>
@@ -192,7 +206,7 @@
   <ul>
     <li>Kein Livebild: Safari gibt Webseiten die Belichtungsdaten der Kamera nicht.</li>
     <li>Das iPhone bearbeitet Fotos (HDR, Tonemapping). Die Werte sind deshalb eine Schätzung.</li>
-    <li>Safari gibt ISO, Zeit und Blende von Fotos nicht weiter: Kurzbefehl nutzen oder die drei Werte von Hand wählen.</li>
+    <li>„FOTO WÄHLEN" (Mediathek): iOS entfernt dabei ISO, Zeit und Blende, dann von Hand wählen. „FOTO MESSEN" nutzt die Kamera direkt und liest die Werte automatisch.</li>
   </ul>
 
   <h3>Datenschutz</h3>
@@ -222,6 +236,6 @@
   setTimeout(function(){if(!window.__slog)m('App-Skript nicht geladen (Safari-Cache?). Tab schließen und neu öffnen.');},3000);
 })();
 </script>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>

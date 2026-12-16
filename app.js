@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=20';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=21';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -126,7 +126,7 @@ async function handleFile(file, input) {
       ? `Werte aus dem Kurzbefehl: ISO ${urlExif.iso}, ${urlExif.time < 1 ? '1/' + Math.round(1 / urlExif.time) : urlExif.time} s, f/${urlExif.fnumber}. Zum Messen auf das Motiv tippen.`
       : exif
       ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
-      : 'Diese Datei hat keine Belichtungsdaten (iOS entfernt sie bei Fotos aus der Mediathek). Probiere „FOTO AUSWÄHLEN" (Original ohne Umwandlung), sonst unten von Hand wählen. [' + exifDebug(buf) + ']';
+      : (window.__captureVia ? 'Quelle: ' + window.__captureVia + '. ' : '') + 'Diese Datei hat keine Belichtungsdaten. Werte unten von Hand wählen. [' + exifDebug(buf) + ']';
     update();
   } catch (err) {
     shot = null;
@@ -165,6 +165,50 @@ function manualChanged() {
 for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
 
 const onFile = e => handleFile(e.target.files[0], e.target);
+
+// Kamera direkt in der App: ImageCapture.takePhoto() liefert die Originaldatei der Kamera mit Belichtungsdaten
+let stream = null;
+function closeCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; $('vid').srcObject = null; $('camView').hidden = true;
+}
+$('auto').onclick = async () => {
+  if (!navigator.mediaDevices?.getUserMedia) { $('msg').textContent = 'Dieser Browser erlaubt keinen Kamerazugriff. „FOTO WÄHLEN" nutzen.'; return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: false,
+      video: {facingMode: {ideal: 'environment'}, width: {ideal: 4032}, height: {ideal: 3024}}});
+    $('vid').srcObject = stream;
+    $('camView').hidden = false;
+    await $('vid').play().catch(() => {});
+  } catch (err) {
+    closeCam();
+    $('msg').textContent = 'Kamera nicht verfügbar: ' + (err.message || err.name) + '. In Safari unter „aA" → Website-Einstellungen → Kamera „Erlauben" wählen.';
+  }
+};
+$('camClose').onclick = closeCam;
+$('snap').onclick = async () => {
+  const track = stream?.getVideoTracks()[0];
+  if (!track) return;
+  $('snap').disabled = true;
+  try {
+    let blob, via;
+    if (window.ImageCapture) {
+      blob = await new ImageCapture(track).takePhoto();
+      via = 'Kamera-Foto';
+    } else {
+      const v = $('vid'), c = Object.assign(document.createElement('canvas'), {width: v.videoWidth, height: v.videoHeight});
+      c.getContext('2d').drawImage(v, 0, 0);
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+      via = 'Videobild (ohne Belichtungsdaten)';
+    }
+    closeCam();
+    window.__captureVia = via;
+    await handleFile(new File([blob], 'kamera.jpg', {type: blob.type || 'image/jpeg'}), null);
+  } catch (err) {
+    closeCam();
+    $('msg').textContent = 'Aufnahme fehlgeschlagen: ' + (err.message || err.name);
+  } finally { $('snap').disabled = false; }
+};
 $('file').onchange = onFile;
 
 // Kurzbefehl: Foto als Base64 im Adress-Anker (#img=...), Werte in der Adresse (?iso=&t=&f=)
