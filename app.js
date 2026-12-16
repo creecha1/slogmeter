@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=10';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=11';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -115,7 +115,7 @@ $('file').onchange = async e => {
       $('msg').textContent = `iPhone-Foto: ISO ${exif.iso}, ${exif.time < 1 ? '1/' + Math.round(1 / exif.time) : exif.time} s, f/${exif.fnumber.toFixed(1)}. Zum Messen auf das Motiv tippen.`;
       update();
     } else {
-      $('msg').textContent = 'Das Foto enthält keine Belichtungsdaten (iOS hat sie entfernt). Trage ISO, Zeit und Blende unten ein, dann geht es weiter.';
+      $('msg').textContent = 'Das Foto enthält keine Belichtungsdaten (iOS hat sie beim Auswählen entfernt). Trage ISO, Zeit und Blende unten ein, dann geht es weiter.';
       for (const id of ['iso','nd','shutter','subj','high','shade']) $(id).textContent = '––';
     }
   } catch (err) {
