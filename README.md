@@ -1,14 +1,14 @@
 # Slogmeter
 
-Belichtungsmesser fürs iPhone für **S-Log3 / S-Gamut3.Cine** auf der **Sony α6700**.
+Belichtungsmesser fürs iPhone für **S-Log2 / S-Log3** auf Sony-Kameras: α6300 / 6500 / 6700, ZV-E10 II, α7 II bis V, α7C / C II / CR, α7S bis S III, α7R II bis VI. Die Kamera wählst du in den Einstellungen.
 
 **App öffnen: https://creecha1.github.io/slogmeter/**
 
 ## Was es kann
 
 - Szene fotografieren, auf das Motiv tippen, Blende wählen
-- Vorschlag für ISO (800 / 2500), ND-Filter, Verschlusszeit und Zebrawert
-- S-Log3-Pegel für Schatten, Motiv und Lichter, dazu Falschfarben
+- Vorschlag für ISO (je nach Kamera, auch Dual Base ISO), ND-Filter, Verschlusszeit und Zebrawert
+- S-Log-Pegel für Schatten, Motiv und Lichter, dazu Falschfarben
 - Warnungen bei Clipping oder unpassender Blende
 
 ## Benutzen
@@ -39,3 +39,8 @@ Die Werte sind eine Schätzung: Das iPhone bearbeitet seine Fotos, und Safari er
 | `meter.js` | S-Log3 und Belichtungslogik |
 
 Inoffizielles Projekt, nicht von Sony.
+
+
+## Kameras
+
+Basis-ISO und Log-Kurve stehen pro Kamera in `meter.js` (`CAMERAS`). Mit * markierte Modelle im Dropdown sind nicht sicher geprüft: bitte im Kameramenü kontrollieren und gern per Issue melden.

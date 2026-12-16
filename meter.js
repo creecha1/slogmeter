@@ -8,14 +8,40 @@ export const SUBJECTS = {
   white: {label:'Weiß', stops:2.3},
 };
 
-// Offizielle Sony-Kurve, Ergebnis in Prozent (IRE-Anzeige)
-export function ireFromReflectance(x) {
+// Kamera-Profile. isos = Basis-ISO bei Log-Aufnahme (Dual Base ISO: zwei Werte), check = Werte an der Kamera gegenprüfen
+export const CAMERAS = {
+  a6700:   {label:'Sony α6700',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500]},
+  a6500:   {label:'Sony α6500',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
+  a6300:   {label:'Sony α6300',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[800]},
+  zve10m2: {label:'Sony ZV-E10 II', log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 2500], check:true},
+  a7v:     {label:'Sony α7 V',     log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
+  a7m4:    {label:'Sony α7 IV',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
+  a7m3:    {label:'Sony α7 III',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
+  a7m2:    {label:'Sony α7 II',    log:'slog2', gamut:'S-Gamut',       isos:[800]},
+  a7c:     {label:'Sony α7C',      log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
+  a7c2:    {label:'Sony α7C II',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[800, 4000]},
+  a7cr:    {label:'Sony α7CR',     log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
+  a7s3:    {label:'Sony α7S III',  log:'slog3', gamut:'S-Gamut3.Cine', isos:[640, 12800]},
+  a7s2:    {label:'Sony α7S II',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[1600]},
+  a7s:     {label:'Sony α7S',      log:'slog2', gamut:'S-Gamut',       isos:[3200], check:true},
+  a7r3:    {label:'Sony α7R III',  log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
+  a7r4:    {label:'Sony α7R IV',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[640]},
+  a7r5:    {label:'Sony α7R V',    log:'slog3', gamut:'S-Gamut3.Cine', isos:[640], check:true},
+  a7r6:    {label:'Sony α7R VI',   log:'slog3', gamut:'S-Gamut3.Cine', isos:[800], check:true},
+  a7r2:    {label:'Sony α7R II',   log:'slog2', gamut:'S-Gamut',       isos:[800]},
+};
+export const LOGNAME = {slog3: 'S-Log3', slog2: 'S-Log2'};
+
+// Offizielle Sony-Kurven, Ergebnis in Prozent (IRE-Anzeige)
+export function ireFromReflectance(x, log = 'slog3') {
+  if (log === 'slog2')
+    return Math.min(Math.max((0.432699 * Math.log10(155 * x / 219.9 + 0.037584) + 0.616596 + 0.03) * 100, 0), 100);
   const code = x >= 0.01125
     ? 420 + Math.log10((x + 0.01) / 0.19) * 261.5
     : x * (171.2102946929 - 95) / 0.01125 + 95;
   return Math.min(Math.max(code / 1023 * 100, 0), 100);
 }
-export const ire = stops => ireFromReflectance(0.18 * 2 ** stops);
+export const ire = (stops, log = 'slog3') => ireFromReflectance(0.18 * 2 ** stops, log);
 
 export const linear = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 
@@ -24,7 +50,7 @@ export function luminance(lin, exif, calibration = 0) {
   return Math.max(lin, 0.0003) / 0.18 * K * exif.fnumber ** 2 / (exif.time * exif.iso) * 2 ** calibration;
 }
 
-export function recommend({subject, highlight, shadow, type, aperture, fps, ndMin, ndMax, over, headroom}) {
+export function recommend({subject, highlight, shadow, type, aperture, fps, ndMin, ndMax, over, headroom, isos = [800, 2500]}) {
   const base = SUBJECTS[type].stops, wanted = base + over;
   const spread = Math.max(Math.log2(highlight / subject), 0);
   let target = wanted, reduced = false;
@@ -44,11 +70,11 @@ export function recommend({subject, highlight, shadow, type, aperture, fps, ndMi
     return {iso, aperture: n, nd, error: surplus - nd};
   };
   const better = (a, b) => Math.abs(b.error) < Math.abs(a.error) - 0.2 ? b : a;
-  const r = better(solve(800, aperture), solve(2500, aperture));
+  const r = isos.map(i => solve(i, aperture)).reduce(better);
 
   let suggestion = null;
   if (Math.abs(r.error) > 0.34) {
-    const best = APERTURES.flatMap(n => [solve(800, n), solve(2500, n)])
+    const best = APERTURES.flatMap(n => isos.map(i => solve(i, n)))
       .sort((a, b) => (Math.round(Math.abs(a.error) * 3) - Math.round(Math.abs(b.error) * 3))
         || (Math.abs(Math.log2(a.aperture / aperture)) - Math.abs(Math.log2(b.aperture / aperture)))
         || (a.iso - b.iso))[0];

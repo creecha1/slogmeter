@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, linear, luminance, recommend, readExif, ire} from './meter.js?v=5';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=6';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -15,6 +15,31 @@ try { saved = JSON.parse(localStorage.getItem('lm') || '{}'); } catch {}
 for (const f of FIELDS) if ([...$(f).options].some(o => Number(o.value) === saved[f])) $(f).value = String(saved[f]);
 if (SUBJECTS[saved.type]) type = saved.type;
 let aperture = saved.aperture || 4;
+const camSel = $('cam');
+for (const [k, c] of Object.entries(CAMERAS)) camSel.append(new Option(c.label + (c.check ? ' *' : ''), k));
+camSel.value = CAMERAS[saved.cam] ? saved.cam : 'a6700';
+let cam = CAMERAS[camSel.value];
+const irc = s => ire(s, cam.log);
+function camInfo() {
+  const L = LOGNAME[cam.log];
+  $('hdrCam').textContent = cam.label.toUpperCase();
+  $('hdrLog').textContent = (L + ' · ' + cam.gamut).toUpperCase();
+  $('levelTitle').textContent = L + ' Pegel';
+  $('iGamut').textContent = cam.gamut + ' / ' + L;
+  $('iIso').textContent = cam.isos.join(' und ');
+  $('iGrey').textContent = Math.round(irc(0)) + ' %';
+  $('iGrey2').textContent = 'ca. ' + Math.round(irc(1.7)) + ' %';
+  $('camNote').hidden = !cam.check;
+  $('iName').textContent = cam.label;
+  $('iLog').textContent = L;
+  const g = `linear-gradient(90deg,#000 ${irc(-30)}%,#555 ${irc(0)}%,#aaa ${irc(2.3)}%,#fff ${irc(+$('headroom').value)}%,#ff3b30 ${irc(+$('headroom').value)}%)`;
+  document.querySelector('.scale').style.background = g;
+}
+camSel.onchange = () => {
+  cam = CAMERAS[camSel.value];
+  if (cam.log === 'slog2') $('headroom').value = '5.7'; else if ($('headroom').value === '5.7') $('headroom').value = '6';
+  update();
+};
 
 function choices() {
   const max = Number($('lens').value) || 2.8;
@@ -113,8 +138,9 @@ const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);
 
 function update() {
   syncSlider();
+  camInfo();
   for (const b of $('types').children) b.setAttribute('aria-pressed', b.dataset.key === type);
-  const settings = {aperture, type};
+  const settings = {aperture, type, cam: camSel.value};
   for (const f of FIELDS) settings[f] = Number($(f).value);
   try { localStorage.setItem('lm', JSON.stringify(settings)); } catch {}
   if (!shot) return;
@@ -129,19 +155,19 @@ function update() {
     for (let x = Math.max(0, cx - rad); x <= Math.min(w - 1, cx + rad); x++) { sum += lin[y*w+x]; n++; }
 
   const r = recommend({subject: lum(sum / n), highlight: lum(at(0.995)), shadow: lum(at(0.05)), type,
-    aperture, fps: settings.fps, ndMin: settings.ndMin, ndMax: settings.ndMax, over: settings.over, headroom: settings.headroom});
+    aperture, fps: settings.fps, ndMin: settings.ndMin, ndMax: settings.ndMax, over: settings.over, headroom: settings.headroom, isos: cam.isos});
 
   $('spot').style.left = tap.x * 100 + '%';
   $('spot').style.top = tap.y * 100 + '%';
   $('iso').textContent = r.iso;
   $('nd').textContent = r.nd ? r.nd.toFixed(1) : 'ohne';
   $('shutter').textContent = '1/' + r.shutter;
-  $('subj').textContent = Math.round(ire(r.subjectStops)) + ' %';
-  $('high').textContent = `${Math.round(ire(r.highlightStops))} % (${fmt(r.highlightStops)} Bl.)`;
-  $('shade').textContent = `${Math.round(ire(r.shadowStops))} % (${fmt(r.shadowStops)} Bl.)`;
+  $('subj').textContent = Math.round(irc(r.subjectStops)) + ' %';
+  $('high').textContent = `${Math.round(irc(r.highlightStops))} % (${fmt(r.highlightStops)} Bl.)`;
+  $('shade').textContent = `${Math.round(irc(r.shadowStops))} % (${fmt(r.shadowStops)} Bl.)`;
 
   for (const [id, stops] of [['mLow', r.shadowStops], ['mSub', r.subjectStops], ['mHigh', r.highlightStops]]) {
-    $(id).style.left = ire(stops) + '%';
+    $(id).style.left = irc(stops) + '%';
     $(id).style.display = 'block';
   }
 
@@ -166,7 +192,7 @@ function update() {
     const ctx = fc.getContext('2d'), out = ctx.createImageData(w, h);
     for (let i = 0; i < w * h; i++) {
       const stops = Math.log2(lum(lin[i]) / r.reference);
-      const grey = Math.min(255, Math.max(0, ire(stops) * 2.55));
+      const grey = Math.min(255, Math.max(0, irc(stops) * 2.55));
       const c = stops > settings.headroom ? [224,32,32] : stops > settings.headroom - 1 ? [245,208,0]
         : Math.abs(stops - settings.over - 0.8) < 0.3 ? [255,127,176]
         : Math.abs(stops - settings.over) < 0.3 ? [47,191,79]
