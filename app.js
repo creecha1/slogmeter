@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, ire} from './meter.js?v=12';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=13';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -118,7 +118,7 @@ $('file').onchange = async e => {
     setManual(start);
     $('msg').textContent = exif
       ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
-      : 'Keine Belichtungsdaten im Foto. Wähle unten ISO, Zeit und Blende des Fotos, dann auf das Motiv tippen.';
+      : 'Keine Belichtungsdaten im Foto. Wähle unten ISO, Zeit und Blende des Fotos, dann auf das Motiv tippen. [' + exifDebug(buf) + ']';
     update();
   } catch (err) {
     shot = null;

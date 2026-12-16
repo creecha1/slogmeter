@@ -126,3 +126,18 @@ export function readExif(buffer) {
   }
   return null;
 }
+
+// Diagnose: was steckt in der Datei?
+export function exifDebug(buffer, file) {
+  const b = new Uint8Array(buffer);
+  const head = [...b.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const kind = b[0] === 0xff && b[1] === 0xd8 ? 'JPEG' : (String.fromCharCode(...b.slice(4, 8)) === 'ftyp' ? 'HEIC/' + String.fromCharCode(...b.slice(8, 12)) : head);
+  let marker = 0, tiff = 0;
+  for (let i = 0; i + 8 < b.length; i++) {
+    if (b[i] === 0x45 && b[i+1] === 0x78 && b[i+2] === 0x69 && b[i+3] === 0x66 && !b[i+4] && !b[i+5]) marker++;
+    if (b[i] === 0x4d && b[i+1] === 0x4d && b[i+2] === 0 && b[i+3] === 0x2a) tiff++;
+    if (b[i] === 0x49 && b[i+1] === 0x49 && b[i+2] === 0x2a && b[i+3] === 0) tiff++;
+  }
+  const x = readExif(buffer);
+  return `${kind}, ${Math.round(b.length / 1024)} KB, Exif-Marker ${marker}, TIFF ${tiff}, ` + (x ? 'Werte gefunden' : 'keine Werte');
+}
