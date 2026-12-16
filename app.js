@@ -1,4 +1,4 @@
-import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=14';
+import {APERTURES, SUBJECTS, CAMERAS, LOGNAME, linear, luminance, recommend, readExif, exifDebug, ire} from './meter.js?v=15';
 window.__slog = true;
 
 const $ = id => document.getElementById(id);
@@ -75,7 +75,7 @@ $('photo').onclick = e => {
   update();
 };
 
-$('file').onchange = async e => {
+const onFile = async e => {
   const file = e.target.files[0];
   if (!file) return;
   let url;
@@ -119,7 +119,7 @@ $('file').onchange = async e => {
     setManual(start);
     $('msg').textContent = exif
       ? `Belichtungsdaten aus dem Foto übernommen. Zum Messen auf das Motiv tippen. Bei Bedarf unten ändern.`
-      : 'Keine Belichtungsdaten im Foto. Wähle unten ISO, Zeit und Blende des Fotos, dann auf das Motiv tippen. [' + exifDebug(buf) + ']';
+      : 'Diese Datei hat keine Belichtungsdaten (iOS entfernt sie bei Fotos aus der Mediathek). Mit dem Button KAMERA aufnehmen, dann werden sie automatisch gelesen. Oder unten von Hand wählen. [' + exifDebug(buf) + ']';
     update();
   } catch (err) {
     shot = null;
@@ -156,6 +156,9 @@ function manualChanged() {
   update();
 }
 for (const id of ['mIso', 'mTime', 'mF']) $(id).onchange = manualChanged;
+
+$('file').onchange = onFile;
+$('file2').onchange = onFile;
 
 const fmt = s => (s >= 0 ? '+' : '−') + Math.abs(s).toFixed(1);
 
